@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diário de classe</title>
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/print.css" media="print">
+</head>
+<body>
+<header class="tela">
+  <div class="barra-superior">
+    <strong class="marca">DIÁRIO DE CLASSE</strong>
+    <select id="ano"><option value="6">6º ano</option><option value="7">7º ano</option><option value="8">8º ano</option><option value="9">9º ano</option></select>
+    <select id="bim"><option value="1">1º bim.</option><option value="2">2º bim.</option><option value="3">3º bim.</option><option value="4" selected>4º bim.</option></select>
+    <button id="imprimir">Imprimir</button>
+  </div>
+  <nav id="abas"></nav>
+</header>
+<main id="doc"></main>
+<footer class="tela">
+  <label>Arredondamento <select id="modo"><option value="exemplo">6,51 sobe para 6,6</option><option value="planilha">6,551 sobe para 6,6</option></select></label>
+  <button id="exportar">Salvar backup</button>
+  <label>Restaurar backup <input type="file" id="importar" accept=".json"></label>
+</footer>
+<script type="module" src="js/App.js"></script>
+</body>
+</html>

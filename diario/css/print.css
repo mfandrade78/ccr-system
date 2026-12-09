@@ -1,0 +1,15 @@
+@page { margin: 7mm; }
+.tela, #abas, .rodape-lancamento, .legenda { display: none !important; }
+body { background: #fff; }
+#doc { padding: 0; }
+.lancamento, .folha, .folha-diario {
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  box-shadow: none;
+  padding: 0;
+}
+.lancamento { min-height: 283mm; }
+.folha-diario { min-height: 190mm; }
+input, textarea, button, select { color: #000; }
+input, textarea { border: 0; }

@@ -1,0 +1,75 @@
+import { Repositorio } from './services/Repositorio.js';
+import { CalculadoraNotas } from './services/CalculadoraNotas.js';
+import { Lancamento } from './views/Lancamento.js';
+import { QuadroRendimento } from './views/QuadroRendimento.js';
+import { ConteudoMinistrado } from './views/ConteudoMinistrado.js';
+import { Frequencia } from './views/Frequencia.js';
+import { Aproveitamento } from './views/Aproveitamento.js';
+import { Canhoto } from './views/Canhoto.js';
+
+const $ = s => document.querySelector(s);
+
+class App {
+  repo = new Repositorio();
+  ano = 6; bim = 4; aluno = 0; atual = 0;
+  constructor() {
+    this.usar(this.repo.carregar());
+    this.docs = [Lancamento, QuadroRendimento, ConteudoMinistrado, Frequencia, Aproveitamento, Canhoto].map(C => new C(this));
+    this.pagina = document.head.appendChild(document.createElement('style'));
+    this.eventos();
+    this.render();
+  }
+  get turma() { return this.estado.turmas[this.ano]; }
+  usar(estado) {
+    this.estado = estado;
+    this.calc = new CalculadoraNotas(estado);
+    $('#modo').value = estado.modo;
+  }
+  definir(caminho, valor) {
+    const chaves = caminho.split('.'), ultima = chaves.pop();
+    chaves.reduce((o, k) => (o[k] ??= {}), this.estado)[ultima] = valor;
+  }
+  atualizar() { this.repo.salvar(this.estado); this.render(); }
+  render() {
+    const doc = this.docs[this.atual];
+    const foco = document.activeElement?.dataset?.p;
+    $('#abas').innerHTML = this.docs.map((d, i) => `<button data-aba="${i}" ${i === this.atual ? 'aria-current="page"' : ''}>${d.titulo}</button>`).join('');
+    $('#doc').innerHTML = `<div class="${doc.titulo === 'Lançar' ? '' : 'folha'}">${doc.render()}</div>`;
+    this.pagina.textContent = `@page{size:A4 ${doc.orientacao};margin:7mm}`;
+    if (foco) $(`[data-p="${foco}"]`)?.focus();
+  }
+  eventos() {
+    document.addEventListener('change', async e => {
+      const el = e.target;
+      if (el.dataset.p) this.definir(el.dataset.p, el.value.trim());
+      else if (el.dataset.falta) return this.falta(el.dataset.falta);
+      else if (el.id === 'ano') this.ano = +el.value;
+      else if (el.id === 'bim') this.bim = +el.value;
+      else if (el.id === 'aluno') this.aluno = +el.value;
+      else if (el.id === 'modo') this.estado.modo = el.value;
+      else if (el.id === 'importar') {
+        try { this.usar(this.repo.montar(JSON.parse(await el.files[0].text()))); }
+        catch { return alert('Arquivo de backup inválido.'); }
+      } else return;
+      setTimeout(() => this.atualizar()); // deixa o foco passar ao próximo campo
+    });
+    document.addEventListener('click', e => {
+      const el = e.target;
+      if (el.dataset.aba) { this.atual = +el.dataset.aba; this.render(); }
+      else if (el.tagName === 'BUTTON' && el.dataset.falta) this.falta(el.dataset.falta);
+      else if (el.id === 'imprimir') window.print();
+      else if (el.id === 'exportar') this.repo.exportar(this.estado);
+      else if (el.id === 'aplicar') {
+        $('#lista').value.split('\n').map(n => n.trim()).filter(Boolean).slice(0, 25)
+          .forEach((n, i) => (this.turma.alunos[i].nome = n));
+        this.atualizar();
+      }
+    });
+  }
+  falta(info) {
+    const [i, chave] = info.split('|'), a = this.turma.alunos[i];
+    a.ausencias[chave] = !a.ausencias[chave];
+    this.atualizar();
+  }
+}
+new App();

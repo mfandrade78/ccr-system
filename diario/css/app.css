@@ -1,0 +1,173 @@
+@import url('https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700&family=Source+Serif+4:wght@600&display=swap');
+
+:root {
+  --tinta: #151515;
+  --papel: #fffef9;
+  --cinza: #eceae4;
+  --destaque: #f1ead9;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #dfe1e2;
+  color: var(--tinta);
+  font-family: "Libre Franklin", Arial, sans-serif;
+}
+
+.tela {
+  background: #fff;
+  border-bottom: 1px solid #aaa;
+  padding: 8px 12px;
+  position: sticky;
+  z-index: 20;
+}
+
+.barra-superior { display: flex; align-items: center; gap: 8px; }
+.barra-superior .marca {
+  margin-right: auto;
+  font-family: "Source Serif 4", Georgia, serif;
+  letter-spacing: .04em;
+}
+button, select, input, textarea {
+  font: inherit;
+}
+button, select {
+  border: 1px solid #777;
+  background: #fff;
+  min-height: 32px;
+  padding: 4px 8px;
+}
+button:hover { background: #eee; cursor: pointer; }
+
+#abas { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 8px; }
+#abas button { border: 0; border-bottom: 3px solid transparent; background: transparent; }
+#abas button[aria-current="page"] { border-bottom-color: #222; font-weight: 700; }
+
+#doc { padding: 16px 0 40px; }
+.lancamento, .folha {
+  width: 210mm;
+  min-height: 297mm;
+  margin: 0 auto;
+  background: var(--papel);
+  box-shadow: 0 4px 18px #0003;
+  padding: 10mm;
+}
+
+.titulo-formulario {
+  display: grid;
+  grid-template-columns: 42px 1fr 78px 220px;
+  align-items: center;
+  border: 2px solid var(--tinta);
+  border-bottom: 0;
+  font-size: 11px;
+  line-height: 28px;
+  padding: 0 8px;
+}
+.titulo-formulario b { font-weight: 400; }
+.identidade { border: 2px solid var(--tinta); }
+.linha-identidade {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  border-bottom: 1px solid var(--tinta);
+}
+.linha-identidade label {
+  padding: 6px 8px;
+  border-right: 1px solid var(--tinta);
+  font-size: 10px;
+  font-weight: 700;
+}
+.linha-identidade label:last-child { border-right: 0; }
+.linha-professor { display: grid; grid-template-columns: 90px 1fr; padding: 5px 8px; font-size: 10px; }
+.campo-longo { width: 100%; }
+.mini { width: 55px; text-align: center; }
+
+.lancamento h2 {
+  text-align: center;
+  font-family: "Source Serif 4", Georgia, serif;
+  letter-spacing: .08em;
+  margin: 8px 0;
+  font-size: 16px;
+}
+
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 9px;
+}
+.tabela th, .tabela td {
+  border: 1px solid var(--tinta);
+  height: 28px;
+  padding: 2px;
+  text-align: center;
+  vertical-align: middle;
+  background: #fff;
+}
+.tabela th { background: #eee; font-weight: 700; }
+.tabela th small { display: block; font-size: 7px; font-weight: 400; }
+.tabela .col-num { width: 26px; }
+.tabela .col-aluno { width: 220px; }
+.notas th { height: 40px; }
+.notas td { height: 25px; }
+.nome-aluno, .conteudo-aula { width: 100%; text-align: left; }
+.nota { width: 44px; max-width: 100%; text-align: center; }
+.nota, .nome-aluno, .mini, .conteudo-aula {
+  border: 0;
+  background: transparent;
+  height: 21px;
+  padding: 1px 3px;
+}
+.calculado { background: #f3f3ef; font-weight: 700; }
+.destaque { background: var(--destaque); }
+
+.rodape-lancamento {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 11px;
+}
+.rodape-lancamento textarea { width: 260px; height: 48px; }
+
+.folha-diario {
+  width: 297mm;
+  min-height: 210mm;
+  margin: 0 auto;
+  background: var(--papel);
+  box-shadow: 0 4px 18px #0003;
+  padding: 8mm;
+}
+.cabecalho-folha {
+  display: grid;
+  grid-template-columns: 220px 1fr 360px;
+  align-items: center;
+  border: 2px solid var(--tinta);
+  min-height: 48px;
+  margin-bottom: 8px;
+  padding: 4px 8px;
+}
+.cabecalho-folha strong { display: block; }
+.cabecalho-folha small { display: block; }
+.cabecalho-folha h2 { margin: 0; text-align: center; font-size: 15px; }
+.dados-folha .linha { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; font-size: 9px; }
+.meta-bimestre { display: flex; gap: 20px; border: 1px solid var(--tinta); padding: 6px; margin-bottom: 6px; font-size: 10px; }
+.rendimento td { height: 31px; }
+.conteudo td { height: 34px; }
+.conteudo td:nth-child(1) { width: 100px; }
+.conteudo td:nth-child(2) { width: 70px; }
+.aula-qtd { width: 38px; text-align: center; border: 0; background: transparent; }
+.data-aula { width: 78px; border: 0; font-size: 8px; }
+.frequencia-folha .frequencia { font-size: 7px; }
+.frequencia th, .frequencia td { height: 22px; padding: 1px; }
+.frequencia th:nth-child(1) { width: 24px; }
+.frequencia th:nth-child(2) { width: 130px; }
+.frequencia th:not(:nth-child(1)):not(:nth-child(2)) { width: 23px; }
+.frequencia .data-aula { width: 56px; }
+.falta { width: 19px; min-height: 18px; height: 18px; padding: 0; border: 1px solid #999; }
+.falta.marcada { background: #1b1b1b; color: #fff; }
+.legenda { font-size: 9px; margin-bottom: 4px; }
+.aproveitamento td { height: 30px; }
+.canhoto td { height: 31px; }
+.assinaturas { display: flex; justify-content: space-around; margin-top: 24px; font-size: 11px; }
+footer.tela { position: static; display: flex; gap: 12px; align-items: center; }
