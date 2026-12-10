@@ -4,17 +4,19 @@ Sistema de diário escolar do Colégio Cristo Redentor.
 
 ## Acessar
 
-Depois que o GitHub Pages concluir a publicação, o diário estará disponível em:
+O diário está disponível em:
 
 https://mfandrade78.github.io/ccr-system/
 
 ## Publicação no GitHub Pages
 
-O workflow `.github/workflows/deploy-pages.yml` publica automaticamente o conteúdo da pasta `diario` quando há um push para `main`. Para a primeira publicação:
+Com a fonte **Deploy from a branch** configurada para `main` e a pasta `/ (root)`, o `index.html` da raiz redireciona para o sistema em `diario/`.
+
+Como alternativa, o workflow `.github/workflows/deploy-pages.yml` publica diretamente o conteúdo da pasta `diario` quando a fonte estiver configurada como **GitHub Actions**. Para usar essa alternativa:
 
 1. Abra **Settings → Pages** no repositório.
 2. Em **Build and deployment → Source**, selecione **GitHub Actions**.
-3. Envie as alterações para a branch `main` e acompanhe **Actions → Deploy diário to GitHub Pages** até o deploy terminar.
+3. Envie as alterações para a branch `main` e acompanhe **Actions → Deploy GitHub Pages** até o deploy terminar.
 
 Também é possível iniciar o workflow manualmente pela aba **Actions**.
 
