@@ -1,9 +1,21 @@
 import { Aluno } from './Aluno.js';
 import { Aula } from './Aula.js';
 
+export const SERIES = [
+  { id: 'infantil-i', rotulo: 'Infantil I' },
+  { id: 'infantil-ii', rotulo: 'Infantil II' },
+  { id: 'infantil-iii', rotulo: 'Infantil III' },
+  { id: 'infantil-iv', rotulo: 'Infantil IV' },
+  ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => ({ id: String(n), rotulo: `${n}º ano` })),
+];
+
+const ROTULOS = new Map(SERIES.map(({ id, rotulo }) => [id, rotulo]));
+
 export class Turma {
   constructor(ano, d = {}) {
     this.ano = ano;
+    this.rotulo = ROTULOS.get(String(ano)) ?? `${ano}º ano`;
+    this.tipoEtapa = String(ano).startsWith('infantil-') ? 'Etapa' : 'Ano';
     this.alunos = Array.from({ length: 25 }, (_, i) => new Aluno(i + 1, d.alunos?.[i]));
     this.bimestres = {};
     for (const b of [1, 2, 3, 4]) {

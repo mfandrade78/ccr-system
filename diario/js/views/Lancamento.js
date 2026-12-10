@@ -50,7 +50,7 @@ export class Lancamento extends Documento {
   identidade() {
     return `<div class="linha-identidade">
       <label>BIMESTRE ${this.campo(`turmas.${this.turma.ano}.bimestres.${this.bim}.bimestre`, this.bim, 'class="mini" readonly')}</label>
-      <label>ANO ${this.campo(`turmas.${this.turma.ano}.ano`, this.turma.ano, 'class="mini" readonly')}</label>
+      <label>${this.turma.tipoEtapa.toUpperCase()} <span class="mini">${this.turma.rotulo}</span></label>
       <label>TURMA ${this.campo('turma', this.app.estado.turma, 'class="mini"')}</label>
       <label>TURNO ${this.campo('turno', this.app.estado.turno, 'class="mini"')}</label>
     </div>`;

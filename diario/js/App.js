@@ -11,7 +11,7 @@ const $ = s => document.querySelector(s);
 
 class App {
   repo = new Repositorio();
-  ano = 6; bim = 4; aluno = 0; atual = 0;
+  ano = '6'; bim = 4; aluno = 0; atual = 0;
   constructor() {
     this.usar(this.repo.carregar());
     this.docs = [Lancamento, QuadroRendimento, ConteudoMinistrado, Frequencia, Aproveitamento, Canhoto].map(C => new C(this));
@@ -20,7 +20,7 @@ class App {
     this.fitOrientation = null;
     this.basePixelRatio = window.devicePixelRatio;
     window.addEventListener('resize', () => {
-      if (window.devicePixelRatio === this.basePixelRatio) this.ajustarFolha(true);
+      this.ajustarFolha(window.devicePixelRatio === this.basePixelRatio);
     });
     this.eventos();
     this.render();
@@ -58,19 +58,21 @@ class App {
     area.style.minHeight = `${Math.max(0, window.innerHeight - cabecalho)}px`;
     if (recalcular) {
       const bounds = folha.getBoundingClientRect();
-      const escalaAltura = (window.innerHeight - cabecalho - 32) / bounds.height;
-      const escalaLargura = (window.innerWidth - 32) / bounds.width;
-      this.fitScale = Math.max(0.1, Math.min(1, escalaAltura, escalaLargura));
+      const escalaLargura = (window.innerWidth - 48) / bounds.width;
+      this.fitScale = Math.max(0.1, escalaLargura);
       this.fitOrientation = visualizador.classList.contains('portrait') ? 'portrait' : 'landscape';
     }
     visualizador.style.zoom = String(this.fitScale);
+    area.style.alignItems = visualizador.getBoundingClientRect().height > area.clientHeight
+      ? 'flex-start'
+      : 'center';
   }
   eventos() {
     document.addEventListener('change', async e => {
       const el = e.target;
       if (el.dataset.p) this.definir(el.dataset.p, el.value.trim());
       else if (el.dataset.falta) return this.falta(el.dataset.falta);
-      else if (el.id === 'ano') this.ano = +el.value;
+      else if (el.id === 'ano') this.ano = el.value;
       else if (el.id === 'bim') this.bim = +el.value;
       else if (el.id === 'aluno') this.aluno = +el.value;
       else if (el.id === 'modo') this.estado.modo = el.value;

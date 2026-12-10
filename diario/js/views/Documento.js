@@ -15,7 +15,7 @@ export class Documento {
   linhas(n, fn) { return this.turma.alunos.slice(0, n).map(fn).join(''); }
   num(i) { return String(i + 1).padStart(2, '0'); }
   cabecalho() {
-    return `<div class="linha"><b>Bimestre: ${this.bim}º</b><b>Ano: ${this.turma.ano}º</b><b>Turma: ÚNICA</b><b>Turno: VESPERTINO</b></div>`;
+    return `<div class="linha"><b>Bimestre: ${this.bim}º</b><b>${this.turma.tipoEtapa}: ${this.turma.rotulo}</b><b>Turma: ÚNICA</b><b>Turno: VESPERTINO</b></div>`;
   }
 }
 

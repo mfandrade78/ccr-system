@@ -11,7 +11,20 @@
 <header class="tela">
   <div class="barra-superior">
     <strong class="marca">DIÁRIO DE CLASSE</strong>
-    <select id="ano"><option value="6">6º ano</option><option value="7">7º ano</option><option value="8">8º ano</option><option value="9">9º ano</option></select>
+    <select id="ano" aria-label="Etapa ou ano">
+      <optgroup label="Educação Infantil">
+        <option value="infantil-i">Infantil I</option><option value="infantil-ii">Infantil II</option>
+        <option value="infantil-iii">Infantil III</option><option value="infantil-iv">Infantil IV</option>
+      </optgroup>
+      <optgroup label="Ensino Fundamental I">
+        <option value="1">1º ano</option><option value="2">2º ano</option><option value="3">3º ano</option>
+        <option value="4">4º ano</option><option value="5">5º ano</option>
+      </optgroup>
+      <optgroup label="Ensino Fundamental II">
+        <option value="6" selected>6º ano</option><option value="7">7º ano</option>
+        <option value="8">8º ano</option><option value="9">9º ano</option>
+      </optgroup>
+    </select>
     <select id="bim"><option value="1">1º bim.</option><option value="2">2º bim.</option><option value="3">3º bim.</option><option value="4" selected>4º bim.</option></select>
     <button id="imprimir">Imprimir</button>
   </div>

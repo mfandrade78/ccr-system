@@ -1,11 +1,11 @@
-import { Turma } from '../models/Turma.js';
+import { SERIES, Turma } from '../models/Turma.js';
 
 export class Repositorio {
   chave = 'ccr-diario-v1';
 
   padrao() {
     const turmas = {};
-    for (const ano of [6, 7, 8, 9]) turmas[ano] = new Turma(ano);
+    for (const { id } of SERIES) turmas[id] = new Turma(id);
     return {
       modo: 'exemplo',
       escola: 'COLÉGIO CRISTO REDENTOR',
@@ -28,8 +28,8 @@ export class Repositorio {
   montar(d) {
     const base = this.padrao();
     const estado = { ...base, ...d, turmas: base.turmas };
-    for (const ano of [6, 7, 8, 9]) {
-      estado.turmas[ano] = new Turma(ano, d.turmas?.[ano]);
+    for (const { id } of SERIES) {
+      estado.turmas[id] = new Turma(id, d.turmas?.[id]);
     }
     return estado;
   }
