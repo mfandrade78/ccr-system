@@ -7,6 +7,11 @@ export class Documento {
   get turma() { return this.app.turma; }
   get bim() { return this.app.bim; }
   get calc() { return this.app.calc; }
+  marcaEscola() {
+    return `<div class="marca-escola"><img src="assets/logo-ccr.png" alt="">
+      <div><strong>COLÉGIO CRISTO REDENTOR</strong><small>Diário de classe</small></div>
+    </div>`;
+  }
   /** caminho começa em "estado", ex.: turmas.6.alunos.0.nome */
   campo(caminho, valor, extra = '') {
     return `<input data-p="${caminho}" value="${esc(valor)}" ${extra}>`;

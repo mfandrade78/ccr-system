@@ -1,46 +1,71 @@
 @import url('https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700&family=Source+Serif+4:wght@600&display=swap');
 
 :root {
-  --tinta: #151515;
-  --papel: #fffef9;
-  --cinza: #eceae4;
-  --destaque: #f1ead9;
+  --tinta: #20372a;
+  --papel: #fff;
+  --fundo: #f2f6f3;
+  --linha: #cbd9cf;
+  --verde: #16834a;
+  --verde-escuro: #11663a;
+  --verde-suave: #e8f3eb;
+  --destaque: #edf6ef;
 }
 
 * { box-sizing: border-box; }
 body {
   margin: 0;
-  background: #dfe1e2;
+  background: var(--fundo);
   color: var(--tinta);
   font-family: "Libre Franklin", Arial, sans-serif;
 }
 
 header.tela {
   background: #fff;
-  border-bottom: 1px solid #aaa;
+  border-bottom: 2px solid var(--verde);
   padding: 8px 12px;
 }
 
 .barra-superior { display: flex; align-items: center; gap: 8px; }
 .barra-superior .marca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   margin-right: auto;
   font-family: "Source Serif 4", Georgia, serif;
   letter-spacing: .04em;
+  color: var(--verde-escuro);
+}
+.marca img {
+  display: block;
+  width: 52px;
+  height: 36px;
+  object-fit: contain;
 }
 button, select, input, textarea {
   font: inherit;
 }
 button, select {
-  border: 1px solid #777;
+  border: 1px solid var(--linha);
+  border-radius: 5px;
   background: #fff;
   min-height: 32px;
   padding: 4px 8px;
 }
-button:hover { background: #eee; cursor: pointer; }
+button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible {
+  outline: 2px solid #71b489;
+  outline-offset: 1px;
+}
+button:hover { background: var(--verde-suave); cursor: pointer; }
+#imprimir {
+  border-color: var(--verde);
+  background: var(--verde);
+  color: #fff;
+}
+#imprimir:hover { background: var(--verde-escuro); }
 
 #abas { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 8px; }
 #abas button { border: 0; border-bottom: 3px solid transparent; background: transparent; }
-#abas button[aria-current="page"] { border-bottom-color: #222; font-weight: 700; }
+#abas button[aria-current="page"] { border-bottom-color: var(--verde); color: var(--verde-escuro); font-weight: 700; }
 
 #doc {
   display: flex;
@@ -68,22 +93,37 @@ button:hover { background: #eee; cursor: pointer; }
   display: grid;
   grid-template-columns: 1fr 220px;
   align-items: center;
-  border: 2px solid var(--tinta);
+  border: 1px solid var(--linha);
   border-bottom: 0;
   padding: 6px 8px;
 }
-.escola-identificacao strong, .escola-identificacao small { display: block; }
+.marca-escola {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.marca-escola img {
+  display: block;
+  width: 44px;
+  height: 32px;
+  flex: 0 0 auto;
+  object-fit: contain;
+}
+.marca-escola strong, .marca-escola small { display: block; }
+.marca-escola strong { color: var(--verde-escuro); font-size: 12px; line-height: 1.2; }
+.marca-escola small { font-size: 10px; }
 .disciplina-identificacao { font-size: 10px; font-weight: 700; }
 .campo-disciplina { display: block; width: 100%; margin-top: 3px; }
-.identidade { border: 2px solid var(--tinta); }
+.identidade { border: 1px solid var(--linha); }
 .linha-identidade {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr 1fr;
-  border-bottom: 1px solid var(--tinta);
+  border-bottom: 1px solid var(--linha);
 }
 .linha-identidade label {
   padding: 6px 8px;
-  border-right: 1px solid var(--tinta);
+  border-right: 1px solid var(--linha);
   font-size: 10px;
   font-weight: 700;
 }
@@ -94,6 +134,7 @@ button:hover { background: #eee; cursor: pointer; }
 
 .lancamento h2 {
   text-align: center;
+  color: var(--verde-escuro);
   font-family: "Source Serif 4", Georgia, serif;
   letter-spacing: .08em;
   margin: 8px 0;
@@ -107,14 +148,14 @@ button:hover { background: #eee; cursor: pointer; }
   font-size: 9px;
 }
 .tabela th, .tabela td {
-  border: 1px solid var(--tinta);
+  border: 1px solid var(--linha);
   height: 28px;
   padding: 2px;
   text-align: center;
   vertical-align: middle;
   background: #fff;
 }
-.tabela th { background: #eee; font-weight: 700; }
+.tabela th { background: var(--verde-suave); color: var(--verde-escuro); font-weight: 700; }
 .tabela th small { display: block; font-size: 7px; font-weight: 400; }
 .tabela .col-num { width: 26px; }
 .tabela .col-aluno { width: 220px; }
@@ -128,7 +169,7 @@ button:hover { background: #eee; cursor: pointer; }
   height: 21px;
   padding: 1px 3px;
 }
-.calculado { background: #f3f3ef; font-weight: 700; }
+.calculado { background: #f7faf7; font-weight: 700; }
 .destaque { background: var(--destaque); }
 
 .rodape-lancamento {
@@ -152,16 +193,14 @@ button:hover { background: #eee; cursor: pointer; }
   display: grid;
   grid-template-columns: 220px 1fr 360px;
   align-items: center;
-  border: 2px solid var(--tinta);
+  border: 1px solid var(--linha);
   min-height: 48px;
   margin-bottom: 8px;
   padding: 4px 8px;
 }
-.cabecalho-folha strong { display: block; }
-.cabecalho-folha small { display: block; }
-.cabecalho-folha h2 { margin: 0; text-align: center; font-size: 15px; }
+.cabecalho-folha h2 { margin: 0; color: var(--verde-escuro); text-align: center; font-size: 15px; }
 .dados-folha .linha { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; font-size: 9px; }
-.meta-bimestre { display: flex; gap: 20px; border: 1px solid var(--tinta); padding: 6px; margin-bottom: 6px; font-size: 10px; }
+.meta-bimestre { display: flex; gap: 20px; border: 1px solid var(--linha); padding: 6px; margin-bottom: 6px; font-size: 10px; }
 .rendimento td { height: 31px; }
 .conteudo td { height: 34px; }
 .conteudo td:nth-child(1) { width: 100px; }
@@ -174,8 +213,8 @@ button:hover { background: #eee; cursor: pointer; }
 .frequencia th:nth-child(2) { width: 130px; }
 .frequencia th:not(:nth-child(1)):not(:nth-child(2)) { width: 23px; }
 .frequencia .data-aula { width: 56px; }
-.falta { width: 19px; min-height: 18px; height: 18px; padding: 0; border: 1px solid #999; }
-.falta.marcada { background: #1b1b1b; color: #fff; }
+.falta { width: 19px; min-height: 18px; height: 18px; padding: 0; border: 1px solid var(--linha); }
+.falta.marcada { border-color: var(--verde-escuro); background: var(--verde); color: #fff; }
 .legenda { font-size: 9px; margin-bottom: 4px; }
 .aproveitamento td { height: 30px; }
 .canhoto td { height: 31px; }

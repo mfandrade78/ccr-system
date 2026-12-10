@@ -15,7 +15,7 @@ export class ConteudoMinistrado extends Documento {
     </section>`;
   }
   cabecalhoConteudo() {
-    return `<header class="cabecalho-folha"><div><strong>COLÉGIO CRISTO REDENTOR</strong><small>Diário de classe</small></div>
+    return `<header class="cabecalho-folha">${this.marcaEscola()}
       <h2>CONTEÚDO MINISTRADO</h2><div class="dados-folha">${this.cabecalho()}</div></header>`;
   }
 }

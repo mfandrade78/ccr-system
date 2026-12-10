@@ -9,7 +9,7 @@ export class Frequencia extends Documento {
       <small>${this.campo(`turmas.${this.turma.ano}.bimestres.${this.bim}.aulas.${i}.qtd`, a.qtd, 'type="number" min="1" max="3" class="aula-qtd"')}</small>
     </th>`).join('');
     return `<section class="folha-diario frequencia-folha">
-      <header class="cabecalho-folha"><div><strong>COLÉGIO CRISTO REDENTOR</strong><small>Diário de classe</small></div>
+      <header class="cabecalho-folha">${this.marcaEscola()}
       <h2>REGISTRO DE FREQUÊNCIA</h2><div class="dados-folha">${this.cabecalho()}</div></header>
       <div class="legenda">Clique no quadrado para marcar falta.</div>
       <table class="tabela frequencia"><thead><tr><th>Nº</th><th>Aluno</th>${cols}<th>Total</th></tr></thead>

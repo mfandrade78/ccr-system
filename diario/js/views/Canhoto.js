@@ -4,7 +4,7 @@ export class Canhoto extends Documento {
   titulo = 'Canhoto';
   render() {
     return `<section class="folha-diario canhoto-folha">
-      <header class="cabecalho-folha"><div><strong>COLÉGIO CRISTO REDENTOR</strong><small>Diário de classe</small></div>
+      <header class="cabecalho-folha">${this.marcaEscola()}
       <h2>CANHOTO / RESUMO FINAL</h2><div class="dados-folha">${this.cabecalho()}</div></header>
       <table class="tabela canhoto"><thead><tr><th>Nº</th><th>Aluno</th><th>1º</th><th>2º</th><th>3º</th><th>4º</th><th>Total</th><th>Média anual</th></tr></thead>
       <tbody>${this.linhas(25, (a, i) => {

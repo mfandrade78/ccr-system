@@ -7,10 +7,7 @@ export class Lancamento extends Documento {
   render() {
     return `<section class="lancamento">
       <div class="titulo-formulario">
-        <div class="escola-identificacao">
-          <strong>COLÉGIO CRISTO REDENTOR</strong>
-          <small>Diário de classe</small>
-        </div>
+        ${this.marcaEscola()}
         <label class="disciplina-identificacao">DISCIPLINA${this.campo('disciplina', this.app.estado.disciplina, 'class="campo-disciplina"')}</label>
       </div>
       <div class="identidade">

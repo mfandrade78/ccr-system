@@ -4,7 +4,7 @@ export class Aproveitamento extends Documento {
   titulo = 'Aproveitamento';
   render() {
     return `<section class="folha-diario">
-      <header class="cabecalho-folha"><div><strong>COLÉGIO CRISTO REDENTOR</strong><small>Diário de classe</small></div>
+      <header class="cabecalho-folha">${this.marcaEscola()}
       <h2>APROVEITAMENTO BIMESTRAL</h2><div class="dados-folha">${this.cabecalho()}</div></header>
       <table class="tabela aproveitamento"><thead><tr><th>Nº</th><th>Aluno</th>
         <th>Média<br>contínua</th><th>Média<br>extra</th><th>Prova</th><th>Média do<br>bimestre</th><th>Total anual</th></tr></thead>
