@@ -170,4 +170,4 @@ button:hover { background: #eee; cursor: pointer; }
 .aproveitamento td { height: 30px; }
 .canhoto td { height: 31px; }
 .assinaturas { display: flex; justify-content: space-around; margin-top: 24px; font-size: 11px; }
-footer.tela { position: static; display: flex; gap: 12px; align-items: center; }
+footer.tela { display: none; }

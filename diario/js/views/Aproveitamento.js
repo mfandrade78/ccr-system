@@ -11,7 +11,7 @@ export class Aproveitamento extends Documento {
       <tbody>${this.linhas(25, (a, i) => {
         const b = this.calc.bimestre(a, this.bim);
         const anual = this.calc.anual(a);
-        return `<tr><td>${this.num(i + 1)}</td>
+        return `<tr><td>${this.num(i)}</td>
           <td>${this.campo(`turmas.${this.turma.ano}.alunos.${i}.nome`, a.nome, 'class="nome-aluno"')}</td>
           <td class="calculado">${fmt(b.continua)}</td><td class="calculado">${fmt(b.extra)}</td>
           <td>${this.campo(`turmas.${this.turma.ano}.alunos.${i}.notas.${this.bim}.prova`, b.prova ?? '', 'class="nota"')}</td>

@@ -26,7 +26,7 @@ export class Lancamento extends Documento {
           const r = this.calc.bimestre(a, this.bim);
           const p = `turmas.${this.turma.ano}.alunos.${i}`;
           return `<tr>
-            <td>${this.num(i + 1)}</td>
+            <td>${this.num(i)}</td>
             <td>${this.campo(`${p}.nome`, a.nome, 'class="nome-aluno"')}</td>
             ${this.nota(p, 'freq', r.freq)}${this.nota(p, 'sala', r.sala)}${this.nota(p, 'part', r.part)}
             <td class="calculado">${fmt(r.continua)}</td>

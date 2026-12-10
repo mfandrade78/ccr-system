@@ -20,7 +20,7 @@ export class QuadroRendimento extends Documento {
           const pct = this.calc.frequencia(faltas, aulasAno);
           const media = this.calc.bimestre(a, this.bim).media;
           const resultado = media == null ? '' : media >= 7 ? 'Aprovado' : 'Pendente';
-          return `<tr><td>${this.num(i + 1)}</td><td>${this.campo(`turmas.${this.turma.ano}.alunos.${i}.nome`, a.nome, 'class="nome-aluno"')}</td>
+          return `<tr><td>${this.num(i)}</td><td>${this.campo(`turmas.${this.turma.ano}.alunos.${i}.nome`, a.nome, 'class="nome-aluno"')}</td>
             <td class="calculado">${faltas}</td><td class="calculado">${pct == null ? '' : pct + '%'}</td>
             <td class="calculado">${fmt(media)}</td><td class="calculado">${resultado}</td></tr>`;
         })}</tbody></table>

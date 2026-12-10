@@ -13,13 +13,13 @@ export class Frequencia extends Documento {
       <h2>REGISTRO DE FREQUÊNCIA</h2><div class="dados-folha">${this.cabecalho()}</div></header>
       <div class="legenda">Clique no quadrado para marcar falta.</div>
       <table class="tabela frequencia"><thead><tr><th>Nº</th><th>Aluno</th>${cols}<th>Total</th></tr></thead>
-      <tbody>${this.linhas(25, (a, i) => `<tr><td>${this.num(i + 1)}</td>
+      <tbody>${this.linhas(25, (a, i) => `<tr><td>${this.num(i)}</td>
         <td>${this.campo(`turmas.${this.turma.ano}.alunos.${i}.nome`, a.nome, 'class="nome-aluno"')}</td>
         ${aulas.map((_, j) => {
           const ausente = a.ausencias[`${this.bim}-${j}-${0}`];
           return `<td><button type="button" class="falta ${ausente ? 'marcada' : ''}" data-falta="${i}|${this.bim}-${j}-0" aria-label="Alternar falta">${ausente ? 'F' : ''}</button></td>`;
         }).join('')}
-        <td class="calculado">${this.turma.faltas(a, this.bim)}</td></tr>`).join('')}</tbody></table>
+        <td class="calculado">${this.turma.faltas(a, this.bim)}</td></tr>`)}</tbody></table>
     </section>`;
   }
 }

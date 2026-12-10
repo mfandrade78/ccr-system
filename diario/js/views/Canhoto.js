@@ -9,7 +9,7 @@ export class Canhoto extends Documento {
       <table class="tabela canhoto"><thead><tr><th>Nº</th><th>Aluno</th><th>1º</th><th>2º</th><th>3º</th><th>4º</th><th>Total</th><th>Média anual</th></tr></thead>
       <tbody>${this.linhas(25, (a, i) => {
         const anual = this.calc.anual(a);
-        return `<tr><td>${this.num(i + 1)}</td>
+        return `<tr><td>${this.num(i)}</td>
           <td>${this.campo(`turmas.${this.turma.ano}.alunos.${i}.nome`, a.nome, 'class="nome-aluno"')}</td>
           ${anual.notas.map(v => `<td class="calculado">${fmt(v)}</td>`).join('')}
           <td class="calculado">${fmt(anual.total)}</td><td class="calculado destaque">${fmt(anual.media)}</td></tr>`;
