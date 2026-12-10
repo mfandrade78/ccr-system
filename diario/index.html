@@ -26,7 +26,13 @@
       </optgroup>
     </select>
     <select id="bim"><option value="1">1º bim.</option><option value="2">2º bim.</option><option value="3">3º bim.</option><option value="4" selected>4º bim.</option></select>
-    <button id="imprimir">Imprimir</button>
+    <details class="acoes-saida">
+      <summary>Imprimir <span aria-hidden="true">▾</span></summary>
+      <div class="menu-saida">
+        <button id="imprimir" type="button">Imprimir</button>
+        <button id="exportar-planilha" type="button">Exportar como planilha editável</button>
+      </div>
+    </details>
   </div>
   <nav id="abas"></nav>
 </header>

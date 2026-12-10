@@ -4,10 +4,19 @@ export class Frequencia extends Documento {
   titulo = 'Frequência';
   render() {
     const aulas = this.turma.bimestres[this.bim].aulas;
-    const cols = aulas.map((a, i) => `<th>
-      ${this.campo(`turmas.${this.turma.ano}.bimestres.${this.bim}.aulas.${i}.data`, a.data, 'type="date" class="data-aula"')}
-      <small>${this.campo(`turmas.${this.turma.ano}.bimestres.${this.bim}.aulas.${i}.qtd`, a.qtd, 'type="number" min="1" max="3" class="aula-qtd"')}</small>
-    </th>`).join('');
+    const cols = aulas.map((a, i) => {
+      const dataVisivel = /^\d{4}-\d{2}-\d{2}$/.test(a.data)
+        ? `${a.data.slice(8, 10)}/${a.data.slice(5, 7)}`
+        : '';
+      return `<th>
+        <span class="data-aula-controle${dataVisivel ? ' com-data' : ''}">
+          ${this.campo(`turmas.${this.turma.ano}.bimestres.${this.bim}.aulas.${i}.data`, a.data, 'type="date" class="data-aula" aria-label="Data da aula"')}
+          ${dataVisivel
+            ? `<span class="data-aula-valor" aria-hidden="true">${dataVisivel}</span>`
+            : '<span class="data-aula-seta" aria-hidden="true"></span>'}
+        </span>
+      </th>`;
+    }).join('');
     return `<section class="folha-diario frequencia-folha">
       <header class="cabecalho-folha">${this.marcaEscola()}
       <h2>REGISTRO DE FREQUÊNCIA</h2><div class="dados-folha">${this.cabecalho()}</div></header>

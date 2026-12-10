@@ -51,17 +51,41 @@ button, select {
   min-height: 32px;
   padding: 4px 8px;
 }
-button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible {
+button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible {
   outline: 2px solid #71b489;
   outline-offset: 1px;
 }
 button:hover { background: var(--verde-suave); cursor: pointer; }
-#imprimir {
-  border-color: var(--verde);
+.acoes-saida { position: relative; }
+.acoes-saida summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--verde);
+  border-radius: 5px;
   background: var(--verde);
   color: #fff;
+  min-height: 32px;
+  padding: 4px 8px;
+  list-style: none;
+  cursor: pointer;
 }
-#imprimir:hover { background: var(--verde-escuro); }
+.acoes-saida summary::-webkit-details-marker { display: none; }
+.acoes-saida summary:hover, .acoes-saida[open] summary { background: var(--verde-escuro); }
+.menu-saida {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 20;
+  display: grid;
+  width: min(250px, calc(100vw - 24px));
+  padding: 4px;
+  border: 1px solid var(--linha);
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 4px 14px #0002;
+}
+.menu-saida button { width: 100%; min-height: 40px; border: 0; text-align: left; }
 
 #abas { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 8px; }
 #abas button { border: 0; border-bottom: 3px solid transparent; background: transparent; }
@@ -212,7 +236,51 @@ button:hover { background: var(--verde-suave); cursor: pointer; }
 .frequencia th:nth-child(1) { width: 24px; }
 .frequencia th:nth-child(2) { width: 130px; }
 .frequencia th:not(:nth-child(1)):not(:nth-child(2)) { width: 23px; }
-.frequencia .data-aula { width: 56px; }
+.data-aula-controle { position: relative; display: inline-flex; width: 20px; height: 18px; vertical-align: middle; }
+.frequencia .data-aula {
+  width: 20px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: transparent;
+  cursor: pointer;
+}
+.frequencia .data-aula::-webkit-datetime-edit { color: transparent; }
+.frequencia .data-aula::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.data-aula-seta {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid var(--verde-escuro);
+  border-bottom: 1.5px solid var(--verde-escuro);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.frequencia .data-aula:focus + .data-aula-seta { opacity: 0; }
+.data-aula-controle.com-data { width: 100%; }
+.frequencia .data-aula-controle.com-data .data-aula { width: 100%; }
+.data-aula-valor {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 7px;
+  white-space: nowrap;
+  pointer-events: none;
+}
 .falta { width: 19px; min-height: 18px; height: 18px; padding: 0; border: 1px solid var(--linha); }
 .falta.marcada { border-color: var(--verde-escuro); background: var(--verde); color: #fff; }
 .legenda { font-size: 9px; margin-bottom: 4px; }
@@ -220,3 +288,36 @@ button:hover { background: var(--verde-suave); cursor: pointer; }
 .canhoto td { height: 31px; }
 .assinaturas { display: flex; justify-content: space-around; margin-top: 24px; font-size: 11px; }
 footer.tela { display: none; }
+
+@media (max-width: 640px) {
+  header.tela { padding: 8px; }
+  .barra-superior {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  }
+  .barra-superior .marca {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+  .barra-superior select, .barra-superior button, .barra-superior .acoes-saida summary { min-height: 40px; }
+  #abas {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    margin: 8px -8px -8px;
+    padding: 0 8px 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+  #abas button { flex: 0 0 auto; min-height: 40px; white-space: nowrap; }
+  #doc {
+    display: block;
+    overflow-x: auto;
+    padding: 8px;
+    overscroll-behavior-x: contain;
+  }
+  .visualizador {
+    width: max-content;
+    min-width: max-content;
+    justify-content: flex-start;
+  }
+}

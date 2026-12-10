@@ -23,3 +23,5 @@ Também é possível iniciar o workflow manualmente pela aba **Actions**.
 ## Dados
 
 O diário funciona como aplicação estática, sem servidor ou conta de usuário. Os dados são guardados no armazenamento local do navegador e não são sincronizados entre computadores ou navegadores. Para transferi-los, use os recursos de backup e restauração disponíveis no aplicativo.
+
+Na barra superior, o menu **Imprimir** permite imprimir o documento atual ou exportar uma planilha Excel editável com uma aba por seção, para a turma e o bimestre selecionados.

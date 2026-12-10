@@ -1,4 +1,5 @@
 const num = v => (v === '' || v == null ? null : Number(String(v).replace(',', '.')));
+const DIAS_LETIVOS_ANUAIS = 200;
 
 export class CalculadoraNotas {
   constructor(estado) { this.estado = estado; }
@@ -27,8 +28,8 @@ export class CalculadoraNotas {
     const total = Math.round(notas.reduce((s, v) => s + v, 0) * 10) / 10;
     return { notas, total, media: this.arredondar(total / 4) };
   }
-  frequencia(faltas, aulasAno) {
-    return aulasAno ? Math.floor((1 - faltas / aulasAno) * 100) : null;
+  frequencia(faltas) {
+    return Math.max(0, Math.floor(((DIAS_LETIVOS_ANUAIS - faltas) / DIAS_LETIVOS_ANUAIS) * 100));
   }
 }
 

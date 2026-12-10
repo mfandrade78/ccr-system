@@ -1,5 +1,6 @@
 import { Repositorio } from './services/Repositorio.js';
 import { CalculadoraNotas } from './services/CalculadoraNotas.js';
+import { ExportadorPlanilha } from './services/ExportadorPlanilha.js';
 import { Lancamento } from './views/Lancamento.js';
 import { QuadroRendimento } from './views/QuadroRendimento.js';
 import { ConteudoMinistrado } from './views/ConteudoMinistrado.js';
@@ -11,6 +12,7 @@ const $ = s => document.querySelector(s);
 
 class App {
   repo = new Repositorio();
+  exportador = new ExportadorPlanilha();
   ano = '6'; bim = 4; aluno = 0; atual = 0;
   constructor() {
     this.usar(this.repo.carregar());
@@ -53,6 +55,13 @@ class App {
     const visualizador = area.querySelector('.visualizador');
     if (!folha || !visualizador) return;
 
+    if (window.matchMedia('(max-width: 640px)').matches) {
+      visualizador.style.zoom = '1';
+      area.style.minHeight = '';
+      area.style.alignItems = '';
+      return;
+    }
+
     visualizador.style.zoom = '1';
     const cabecalho = document.querySelector('header.tela').getBoundingClientRect().height;
     area.style.minHeight = `${Math.max(0, window.innerHeight - cabecalho)}px`;
@@ -84,9 +93,20 @@ class App {
     });
     document.addEventListener('click', e => {
       const el = e.target;
+      if (!el.closest('.acoes-saida')) $('.acoes-saida').open = false;
       if (el.dataset.aba) { this.atual = +el.dataset.aba; this.render(); }
       else if (el.tagName === 'BUTTON' && el.dataset.falta) this.falta(el.dataset.falta);
-      else if (el.id === 'imprimir') window.print();
+      else if (el.id === 'imprimir') {
+        $('.acoes-saida').open = false;
+        window.print();
+      } else if (el.id === 'exportar-planilha') {
+        $('.acoes-saida').open = false;
+        try { this.exportador.exportar(this.estado, this.turma, this.bim, this.calc); }
+        catch (error) {
+          console.error('Falha ao exportar a planilha do diário.', error);
+          alert('Não foi possível exportar a planilha. Tente novamente.');
+        }
+      }
       else if (el.id === 'exportar') this.repo.exportar(this.estado);
       else if (el.id === 'aplicar') {
         $('#lista').value.split('\n').map(n => n.trim()).filter(Boolean).slice(0, 25)
