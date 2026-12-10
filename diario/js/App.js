@@ -16,6 +16,12 @@ class App {
     this.usar(this.repo.carregar());
     this.docs = [Lancamento, QuadroRendimento, ConteudoMinistrado, Frequencia, Aproveitamento, Canhoto].map(C => new C(this));
     this.pagina = document.head.appendChild(document.createElement('style'));
+    this.fitScale = null;
+    this.fitOrientation = null;
+    this.basePixelRatio = window.devicePixelRatio;
+    window.addEventListener('resize', () => {
+      if (window.devicePixelRatio === this.basePixelRatio) this.ajustarFolha(true);
+    });
     this.eventos();
     this.render();
   }
@@ -34,9 +40,30 @@ class App {
     const doc = this.docs[this.atual];
     const foco = document.activeElement?.dataset?.p;
     $('#abas').innerHTML = this.docs.map((d, i) => `<button data-aba="${i}" ${i === this.atual ? 'aria-current="page"' : ''}>${d.titulo}</button>`).join('');
-    $('#doc').innerHTML = `<div class="${doc.titulo === 'Lançar' ? '' : 'folha'}">${doc.render()}</div>`;
+    $('#doc').innerHTML = `<div class="visualizador ${doc.orientacao}">${doc.render()}</div>`;
     this.pagina.textContent = `@page{size:A4 ${doc.orientacao};margin:7mm}`;
+    this.ajustarFolha(this.fitScale === null || (
+      this.fitOrientation !== doc.orientacao && window.devicePixelRatio === this.basePixelRatio
+    ));
     if (foco) $(`[data-p="${foco}"]`)?.focus();
+  }
+  ajustarFolha(recalcular = false) {
+    const area = $('#doc');
+    const folha = area.querySelector('.lancamento, .folha-diario');
+    const visualizador = area.querySelector('.visualizador');
+    if (!folha || !visualizador) return;
+
+    visualizador.style.zoom = '1';
+    const cabecalho = document.querySelector('header.tela').getBoundingClientRect().height;
+    area.style.minHeight = `${Math.max(0, window.innerHeight - cabecalho)}px`;
+    if (recalcular) {
+      const bounds = folha.getBoundingClientRect();
+      const escalaAltura = (window.innerHeight - cabecalho - 32) / bounds.height;
+      const escalaLargura = (window.innerWidth - 32) / bounds.width;
+      this.fitScale = Math.max(0.1, Math.min(1, escalaAltura, escalaLargura));
+      this.fitOrientation = visualizador.classList.contains('portrait') ? 'portrait' : 'landscape';
+    }
+    visualizador.style.zoom = String(this.fitScale);
   }
   eventos() {
     document.addEventListener('change', async e => {

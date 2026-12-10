@@ -1,8 +1,12 @@
 @page { margin: 7mm; }
 .tela, #abas, .rodape-lancamento, .legenda { display: none !important; }
 body { background: #fff; }
-#doc { padding: 0; }
-.lancamento, .folha, .folha-diario {
+#doc { display: block; min-height: 0 !important; padding: 0; }
+.visualizador {
+  display: block;
+  zoom: 1 !important;
+}
+.lancamento, .folha-diario {
   width: 100%;
   min-height: 0;
   margin: 0;
