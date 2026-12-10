@@ -73,16 +73,6 @@ button:hover { background: #eee; cursor: pointer; }
   padding: 6px 8px;
 }
 .escola-identificacao strong, .escola-identificacao small { display: block; }
-.nome-escola {
-  width: 100%;
-  height: auto;
-  border: 0;
-  background: transparent;
-  padding: 0;
-  font-size: 16px;
-  font-weight: 700;
-  text-transform: uppercase;
-}
 .disciplina-identificacao { font-size: 10px; font-weight: 700; }
 .campo-disciplina { display: block; width: 100%; margin-top: 3px; }
 .identidade { border: 2px solid var(--tinta); }

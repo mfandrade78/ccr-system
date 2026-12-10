@@ -8,7 +8,7 @@ export class Lancamento extends Documento {
     return `<section class="lancamento">
       <div class="titulo-formulario">
         <div class="escola-identificacao">
-          <strong>${this.campo('escola', this.app.estado.escola, 'class="nome-escola"')}</strong>
+          <strong>COLÉGIO CRISTO REDENTOR</strong>
           <small>Diário de classe</small>
         </div>
         <label class="disciplina-identificacao">DISCIPLINA${this.campo('disciplina', this.app.estado.disciplina, 'class="campo-disciplina"')}</label>
