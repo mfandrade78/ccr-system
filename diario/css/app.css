@@ -66,15 +66,25 @@ button:hover { background: #eee; cursor: pointer; }
 
 .titulo-formulario {
   display: grid;
-  grid-template-columns: 42px 1fr 78px 220px;
+  grid-template-columns: 1fr 220px;
   align-items: center;
   border: 2px solid var(--tinta);
   border-bottom: 0;
-  font-size: 11px;
-  line-height: 28px;
-  padding: 0 8px;
+  padding: 6px 8px;
 }
-.titulo-formulario b { font-weight: 400; }
+.escola-identificacao strong, .escola-identificacao small { display: block; }
+.nome-escola {
+  width: 100%;
+  height: auto;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-size: 16px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.disciplina-identificacao { font-size: 10px; font-weight: 700; }
+.campo-disciplina { display: block; width: 100%; margin-top: 3px; }
 .identidade { border: 2px solid var(--tinta); }
 .linha-identidade {
   display: grid;
