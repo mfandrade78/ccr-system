@@ -1,10 +1,22 @@
-@page { margin: 7mm; }
-.tela, #abas, .rodape-lancamento, .legenda { display: none !important; }
+@page diario-retrato { size: A4 portrait; margin: 7mm; }
+@page diario-paisagem { size: A4 landscape; margin: 7mm; }
+.tela, .rodape-lancamento, .legenda, .secao-documento > summary { display: none !important; }
 body { background: #fff; }
 #doc { display: block; min-height: 0 !important; padding: 0; }
+.secao-documento {
+  display: block;
+  overflow: visible;
+  border: 0;
+}
+.secao-documento[data-documento="0"] { page: diario-retrato; }
+.secao-documento:not([data-documento="0"]) { page: diario-paisagem; }
+.secao-documento:not(:last-child) { break-after: page; }
+.documento-conteudo { display: block !important; padding: 0; overflow: visible; }
 .visualizador {
   display: block;
+  width: auto !important;
   zoom: 1 !important;
+  margin: 0 !important;
 }
 .lancamento, .folha-diario {
   width: 100%;

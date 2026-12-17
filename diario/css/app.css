@@ -87,21 +87,56 @@ button:hover { background: var(--verde-suave); cursor: pointer; }
 }
 .menu-saida button { width: 100%; min-height: 40px; border: 0; text-align: left; }
 
-#abas { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 8px; }
-#abas button { border: 0; border-bottom: 3px solid transparent; background: transparent; }
-#abas button[aria-current="page"] { border-bottom-color: var(--verde); color: var(--verde-escuro); font-weight: 700; }
-
 #doc {
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  display: block;
   padding: 16px;
+}
+.secao-documento {
+  margin: 0 auto 10px;
+  border: 1px solid var(--linha);
+  border-radius: 7px;
+  background: #fff;
+  overflow: hidden;
+}
+.secao-documento > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 10px 14px;
+  background: #fff;
+  color: var(--verde-escuro);
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.secao-documento > summary::-webkit-details-marker { display: none; }
+.secao-documento > summary::before {
+  content: "›";
+  display: inline-block;
+  color: var(--verde);
+  font-size: 24px;
+  line-height: 1;
+  transition: transform .15s ease;
+}
+.secao-documento[open] > summary {
+  background: var(--verde-suave);
+  border-bottom: 1px solid var(--linha);
+}
+.secao-documento[open] > summary::before { transform: rotate(90deg); }
+.secao-documento > summary:hover { background: var(--destaque); }
+.documento-conteudo {
+  padding: 12px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
 }
 .visualizador {
   display: flex;
   flex: 0 0 auto;
   justify-content: center;
-  align-items: center;
+  align-items: flex-start;
+  width: fit-content;
+  margin: 0 auto;
 }
 .visualizador.portrait { flex-direction: column; }
 .lancamento {
@@ -307,24 +342,20 @@ footer.tela { display: none; }
     margin: 0;
   }
   .barra-superior select, .barra-superior button, .barra-superior .acoes-saida summary { min-height: 40px; }
-  #abas {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    overflow-y: hidden;
-    margin: 8px -8px -8px;
-    padding: 0 8px 4px;
-    -webkit-overflow-scrolling: touch;
-  }
-  #abas button { flex: 0 0 auto; min-height: 40px; white-space: nowrap; }
   #doc {
     display: block;
-    overflow-x: auto;
     padding: 8px;
-    overscroll-behavior-x: contain;
+  }
+  .secao-documento { margin-bottom: 8px; }
+  .secao-documento > summary { min-height: 46px; }
+  .documento-conteudo {
+    padding: 8px 0;
+    -webkit-overflow-scrolling: touch;
   }
   .visualizador {
     width: max-content;
     min-width: max-content;
     justify-content: flex-start;
+    margin: 0;
   }
 }

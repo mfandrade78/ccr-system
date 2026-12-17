@@ -11,17 +11,11 @@ const $ = s => document.querySelector(s);
 class App {
   repo = new Repositorio();
   exportador = new ExportadorPlanilha();
-  ano = '6'; bim = 4; aluno = 0; atual = 0;
+  ano = '6'; bim = 4; aluno = 0;
   constructor() {
     this.usar(this.repo.carregar());
     this.docs = [Lancamento, ConteudoMinistrado, Frequencia, Canhoto].map(C => new C(this));
-    this.pagina = document.head.appendChild(document.createElement('style'));
-    this.fitScale = null;
-    this.fitOrientation = null;
-    this.basePixelRatio = window.devicePixelRatio;
-    window.addEventListener('resize', () => {
-      this.ajustarFolha(window.devicePixelRatio === this.basePixelRatio);
-    });
+    window.addEventListener('resize', () => this.ajustarFolha());
     this.eventos();
     this.render();
   }
@@ -37,42 +31,39 @@ class App {
   }
   atualizar() { this.repo.salvar(this.estado); this.render(); }
   render() {
-    const doc = this.docs[this.atual];
     const foco = document.activeElement?.dataset?.p;
-    $('#abas').innerHTML = this.docs.map((d, i) => `<button data-aba="${i}" ${i === this.atual ? 'aria-current="page"' : ''}>${d.titulo}</button>`).join('');
-    $('#doc').innerHTML = `<div class="visualizador ${doc.orientacao}">${doc.render()}</div>`;
-    this.pagina.textContent = `@page{size:A4 ${doc.orientacao};margin:7mm}`;
-    this.ajustarFolha(this.fitScale === null || (
-      this.fitOrientation !== doc.orientacao && window.devicePixelRatio === this.basePixelRatio
-    ));
-    if (foco) $(`[data-p="${foco}"]`)?.focus();
+    const abertos = new Set([...$('#doc').querySelectorAll('details[open]')].map(el => el.dataset.documento));
+    const rolagens = new Map([...$('#doc').querySelectorAll('.documento-conteudo')].map((el, i) => [String(i), el.scrollLeft]));
+    const scrollY = window.scrollY;
+    $('#doc').innerHTML = this.docs.map((doc, i) => `
+      <details class="secao-documento" data-documento="${i}" ${abertos.has(String(i)) ? 'open' : ''}>
+        <summary>${doc.titulo}</summary>
+        <div class="documento-conteudo">
+          <div class="visualizador ${doc.orientacao}">${doc.render()}</div>
+        </div>
+      </details>`).join('');
+    for (const [indice, esquerda] of rolagens) {
+      const conteudo = $(`[data-documento="${indice}"] .documento-conteudo`);
+      if (conteudo) conteudo.scrollLeft = esquerda;
+    }
+    this.ajustarFolha();
+    if (foco) {
+      $(`[data-p="${foco}"]`)?.focus({ preventScroll: true });
+      window.scrollTo(0, scrollY);
+    }
   }
-  ajustarFolha(recalcular = false) {
+  ajustarFolha() {
     const area = $('#doc');
-    const folha = area.querySelector('.lancamento, .folha-diario');
-    const visualizador = area.querySelector('.visualizador');
-    if (!folha || !visualizador) return;
-
-    if (window.matchMedia('(max-width: 640px)').matches) {
+    const mobile = window.matchMedia('(max-width: 640px)').matches;
+    for (const visualizador of area.querySelectorAll('.visualizador')) {
       visualizador.style.zoom = '1';
-      area.style.minHeight = '';
-      area.style.alignItems = '';
-      return;
+      if (mobile) continue;
+      const folha = visualizador.querySelector('.lancamento, .folha-diario');
+      if (!folha) continue;
+      const largura = parseFloat(getComputedStyle(folha).width);
+      const disponivel = document.documentElement.clientWidth - 64;
+      visualizador.style.zoom = String(Math.max(0.1, disponivel / largura));
     }
-
-    visualizador.style.zoom = '1';
-    const cabecalho = document.querySelector('header.tela').getBoundingClientRect().height;
-    area.style.minHeight = `${Math.max(0, window.innerHeight - cabecalho)}px`;
-    if (recalcular) {
-      const bounds = folha.getBoundingClientRect();
-      const escalaLargura = (window.innerWidth - 48) / bounds.width;
-      this.fitScale = Math.max(0.1, escalaLargura);
-      this.fitOrientation = visualizador.classList.contains('portrait') ? 'portrait' : 'landscape';
-    }
-    visualizador.style.zoom = String(this.fitScale);
-    area.style.alignItems = visualizador.getBoundingClientRect().height > area.clientHeight
-      ? 'flex-start'
-      : 'center';
   }
   eventos() {
     document.addEventListener('change', async e => {
@@ -92,8 +83,7 @@ class App {
     document.addEventListener('click', e => {
       const el = e.target;
       if (!el.closest('.acoes-saida')) $('.acoes-saida').open = false;
-      if (el.dataset.aba) { this.atual = +el.dataset.aba; this.render(); }
-      else if (el.tagName === 'BUTTON' && el.dataset.falta) this.falta(el.dataset.falta);
+      if (el.tagName === 'BUTTON' && el.dataset.falta) this.falta(el.dataset.falta);
       else if (el.id === 'imprimir') {
         $('.acoes-saida').open = false;
         window.print();
