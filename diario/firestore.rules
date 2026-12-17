@@ -1,0 +1,142 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function identityExists() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email is string;
+    }
+
+    function profilePath() {
+      return /databases/$(database)/documents/perfis/$(request.auth.uid);
+    }
+
+    function hasActiveProfile() {
+      return identityExists()
+        && exists(profilePath())
+        && get(profilePath()).data.email == request.auth.token.email
+        && get(profilePath()).data.active == true;
+    }
+
+    function isAdmin() {
+      return hasActiveProfile()
+        && get(profilePath()).data.role == 'admin';
+    }
+
+    function validClass(classId) {
+      return classId in [
+        'infantil-i', 'infantil-ii', 'infantil-iii', 'infantil-iv',
+        '1', '2', '3', '4', '5', '6', '7', '8', '9'
+      ];
+    }
+
+    function teacherOwns(classId) {
+      return validClass(classId)
+        && hasActiveProfile()
+        && get(profilePath()).data.role == 'professor'
+        && classId in get(profilePath()).data.classIds;
+    }
+
+    function canAccess(classId) {
+      return validClass(classId) && (isAdmin() || teacherOwns(classId));
+    }
+
+    function pairedActivity(classId, revision) {
+      let activity = getAfter(
+        /databases/$(database)/documents/atividade/$(request.auth.uid)
+      );
+      return activity.data.actorUid == request.auth.uid
+        && activity.data.actorEmail == request.auth.token.email
+        && activity.data.classId == classId
+        && activity.data.action in [
+          'edit', 'attendance', 'settings', 'backup-import'
+        ]
+        && activity.data.revision == revision
+        && activity.data.createdAt == request.time;
+    }
+
+    function validJournal(classId, revision) {
+      return request.resource.data.keys().hasOnly([
+          'estado', 'updatedBy', 'updatedAt', 'revision'
+        ])
+        && request.resource.data.estado is map
+        && request.resource.data.estado.keys().hasOnly([
+          'modo', 'escola', 'disciplina', 'professor', 'turma', 'turno', 'turmas'
+        ])
+        && request.resource.data.estado.turmas is map
+        && request.resource.data.estado.turmas.keys().hasOnly([classId])
+        && classId in request.resource.data.estado.turmas.keys()
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.revision == revision
+        && pairedActivity(classId, revision);
+    }
+
+    function pairedJournal(classId, revision) {
+      let journal = getAfter(
+        /databases/$(database)/documents/diarios/$(classId)
+      );
+      return journal.data.updatedBy == request.auth.uid
+        && journal.data.updatedAt == request.time
+        && journal.data.revision == revision;
+    }
+
+    function validActivity(uid) {
+      return identityExists()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly([
+          'actorUid', 'actorEmail', 'classId', 'action', 'field', 'revision', 'createdAt'
+        ])
+        && request.resource.data.actorUid == request.auth.uid
+        && request.resource.data.actorEmail == request.auth.token.email
+        && request.resource.data.classId is string
+        && request.resource.data.action is string
+        && request.resource.data.field is string
+        && request.resource.data.field.size() <= 300
+        && request.resource.data.createdAt == request.time
+        && (
+          (
+            request.resource.data.action == 'session-start'
+            && request.resource.data.revision == 0
+            && (
+              (isAdmin() && request.resource.data.classId == 'all')
+              || teacherOwns(request.resource.data.classId)
+            )
+          )
+          || (
+            request.resource.data.action in [
+              'edit', 'attendance', 'settings', 'backup-import'
+            ]
+            && canAccess(request.resource.data.classId)
+            && request.resource.data.revision is int
+            && pairedJournal(request.resource.data.classId, request.resource.data.revision)
+          )
+        );
+    }
+
+    match /perfis/{uid} {
+      allow get: if identityExists()
+        && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if false;
+    }
+
+    match /diarios/{classId} {
+      allow get: if canAccess(classId);
+      allow list: if isAdmin();
+      allow create: if canAccess(classId)
+        && validJournal(classId, 1);
+      allow update: if canAccess(classId)
+        && validJournal(classId, resource.data.revision + 1);
+      allow delete: if false;
+    }
+
+    match /atividade/{uid} {
+      allow get: if identityExists()
+        && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create, update: if validActivity(uid);
+      allow delete: if false;
+    }
+  }
+}

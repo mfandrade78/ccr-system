@@ -20,9 +20,34 @@ Como alternativa, o workflow `.github/workflows/deploy-pages.yml` publica direta
 
 Também é possível iniciar o workflow manualmente pela aba **Actions**.
 
-## Dados
+## Autenticação e dados
 
-O diário funciona como aplicação estática, sem servidor ou conta de usuário. Os dados são guardados no armazenamento local do navegador e não são sincronizados entre computadores ou navegadores. Para transferi-los, use os recursos de backup e restauração disponíveis no aplicativo.
+O sistema foi preparado para autenticação Google com Firebase Authentication, dados no Cloud Firestore e regras de acesso aplicadas no próprio banco. O site continua estático no GitHub Pages. Até que o projeto Firebase, os perfis e as regras sejam configurados, o diário permanece bloqueado; não existe modo de contorno local.
+
+Esta versão não ativa faturamento, Cloud Run, Cloud Functions ou qualquer serviço pago. Use o plano Firebase Spark e não associe uma conta de faturamento. O Firestore tem cotas gratuitas sujeitas aos limites atuais do Google; excedê-las pode impedir operações até que a cota seja renovada ou o responsável decida mudar o plano.
+
+Os dados existentes no `localStorage` dos navegadores não são lidos nem enviados automaticamente. Preserve esses navegadores e backups; uma migração deve ser planejada e iniciada explicitamente pela escola. Depois da configuração, novos lançamentos serão armazenados na nuvem. A secretaria pode consultar os diários e um registro recente de acessos e alterações. O registro contém conta, turma, horário e tipo/caminho do campo alterado, não os valores das notas. A interface informa os professores sobre esse registro.
+
+### Configuração inicial (sem ativar faturamento)
+
+1. A escola cria um projeto Firebase no plano **Spark**. Não associe faturamento nem altere para **Blaze**.
+2. Em **Authentication → Sign-in method**, habilite o provedor **Google**. Em **Settings → Authorized domains**, autorize `mfandrade78.github.io` e os domínios usados para teste.
+3. Crie o banco **Cloud Firestore**. Publique as regras de [`diario/firestore.rules`](./diario/firestore.rules) pela aba **Rules** antes de usar a aplicação.
+4. Copie os valores da configuração do app Web Firebase para [`diario/js/firebase-config.js`](./diario/js/firebase-config.js). A configuração web é pública por natureza; nunca coloque chaves privadas de conta de serviço ou senhas nesse repositório.
+5. A escola cria e administra as contas Google. Cada conta deve entrar uma vez no site para aparecer em **Authentication → Users**. Copie o UID de cada conta.
+6. Na coleção `perfis` do Firestore, crie um documento por conta, usando o UID como ID. Campos:
+   - secretaria: `email` (igual ao da conta, em minúsculas), `role: "admin"`, `active: true`, `classIds: []`;
+   - professor: `email`, `role: "professor"`, `active: true`, `classIds: ["ID_DA_TURMA"]`.
+7. IDs válidos: `infantil-i`, `infantil-ii`, `infantil-iii`, `infantil-iv` e as strings `"1"` até `"9"`. Cada perfil de professor deve ter exatamente uma turma. O perfil da secretaria tem acesso a todas.
+8. Faça login e valide os acessos com contas de teste antes de publicar para a comunidade escolar.
+
+Mapeie `professor_nivel1` a `professor_nivel4` para `infantil-i` a `infantil-iv`, respectivamente. `professor_1ano` a `professor_9ano` correspondem às strings `"1"` a `"9"`. O e-mail gravado no perfil deve ser o endereço completo da conta.
+
+Os perfis só podem ser alterados no Firebase Console por uma pessoa administradora do projeto; clientes não podem conceder a si mesmos acesso. Se o perfil ainda não estiver cadastrado, o site informa que a conta está pendente. A secretaria também deve definir os procedimentos de proteção, retenção e acesso aos dados escolares conforme as políticas da instituição.
+
+O app usa o Firebase JavaScript SDK pelo CDN oficial do Google. O identificador de projeto e a configuração web não substituem regras de banco: a segurança depende das regras Firestore publicadas.
+
+## Funcionalidades
 
 O diário reúne **Lançamento**, **Conteúdo ministrado**, **Frequência** e **Canhoto** em uma única página. Clique no título de cada seção para expandir ou recolher seu conteúdo; é possível manter várias seções abertas. O menu **Exportar** permite imprimir as seções ou exportar uma planilha Excel editável com uma aba por seção, para a turma e o bimestre selecionados.
 

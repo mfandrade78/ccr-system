@@ -19,6 +19,38 @@ body {
   font-family: "Libre Franklin", Arial, sans-serif;
 }
 
+[hidden] { display: none !important; }
+.tela-autenticacao {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 20px;
+}
+.cartao-autenticacao {
+  width: min(100%, 460px);
+  padding: 28px;
+  border: 1px solid var(--linha);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 8px 26px #173a2414;
+  text-align: center;
+}
+.cartao-autenticacao img {
+  width: 96px;
+  height: 68px;
+  object-fit: contain;
+}
+.cartao-autenticacao h1 { color: var(--verde-escuro); }
+.cartao-autenticacao p { line-height: 1.55; }
+.cartao-autenticacao button {
+  min-height: 42px;
+  margin: 6px;
+  border-color: var(--verde);
+  background: var(--verde);
+  color: #fff;
+}
+.cartao-autenticacao button:hover { background: var(--verde-escuro); }
+
 header.tela {
   background: #fff;
   border-bottom: 2px solid var(--verde);
@@ -26,6 +58,17 @@ header.tela {
 }
 
 .barra-superior { display: flex; align-items: center; gap: 8px; }
+.sessao-usuario {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 4px;
+  font-size: 12px;
+}
+#email-usuario { max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#estado-sincronizacao { color: #52665a; white-space: nowrap; }
+#estado-sincronizacao:empty { display: none; }
+#tentar-salvar { color: #8b1e16; }
 .barra-superior .marca {
   display: flex;
   align-items: center;
@@ -130,6 +173,17 @@ button:hover { background: var(--verde-suave); cursor: pointer; }
   overflow-x: auto;
   overscroll-behavior-x: contain;
 }
+.atividades-conteudo { padding: 12px 16px; }
+.atividades-conteudo p { margin: 0 0 8px; font-size: 13px; }
+#lista-atividades {
+  max-height: 260px;
+  margin: 0;
+  padding-left: 24px;
+  overflow: auto;
+  font-size: 12px;
+}
+#lista-atividades li { padding: 4px 0; overflow-wrap: anywhere; }
+#estado-atividades { color: #52665a; font-size: 12px; }
 .visualizador {
   display: flex;
   flex: 0 0 auto;
@@ -342,6 +396,14 @@ footer.tela { display: none; }
     margin: 0;
   }
   .barra-superior select, .barra-superior button, .barra-superior .acoes-saida summary { min-height: 40px; }
+  .sessao-usuario {
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    margin: 0;
+  }
+  #email-usuario { max-width: 58vw; }
+  #estado-sincronizacao { white-space: normal; }
   #doc {
     display: block;
     padding: 8px;

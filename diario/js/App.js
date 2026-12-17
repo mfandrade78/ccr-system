@@ -1,35 +1,108 @@
-import { Repositorio } from './services/Repositorio.js';
 import { CalculadoraNotas } from './services/CalculadoraNotas.js';
 import { ExportadorPlanilha } from './services/ExportadorPlanilha.js';
+import { Repositorio } from './services/Repositorio.js';
+import { SERIES } from './models/Turma.js';
 import { Lancamento } from './views/Lancamento.js';
 import { ConteudoMinistrado } from './views/ConteudoMinistrado.js';
 import { Frequencia } from './views/Frequencia.js';
 import { Canhoto } from './views/Canhoto.js';
 
-const $ = s => document.querySelector(s);
+const $ = selector => document.querySelector(selector);
+
+const ROTULOS_ACAO = {
+  'session-start': 'Iniciou uma sessão',
+  edit: 'Editou um campo',
+  attendance: 'Alterou uma presença/falta',
+  settings: 'Alterou uma configuração',
+  'backup-import': 'Restaurou um backup',
+  retry: 'Salvou uma alteração pendente',
+};
 
 class App {
-  repo = new Repositorio();
-  exportador = new ExportadorPlanilha();
-  ano = '6'; bim = 4; aluno = 0;
-  constructor() {
-    this.usar(this.repo.carregar());
-    this.docs = [Lancamento, ConteudoMinistrado, Frequencia, Canhoto].map(C => new C(this));
-    window.addEventListener('resize', () => this.ajustarFolha());
+  constructor({ service, user, access, states }) {
+    this.repo = service;
+    this.schema = new Repositorio();
+    this.exportador = new ExportadorPlanilha();
+    this.user = user;
+    this.access = access;
+    this.states = states;
+    this.ano = access.role === 'admin' ? '6' : access.classIds[0];
+    this.bim = 4;
+    this.aluno = 0;
+    this.pendingWrites = 0;
+    this.pendingSave = null;
+    this.saveQueue = Promise.resolve();
+    this.abortController = new AbortController();
+    this.usar(this.states.get(this.ano));
+    this.docs = [Lancamento, ConteudoMinistrado, Frequencia, Canhoto].map(View => new View(this));
+    this.configurarTurmas();
+    $('#email-usuario').textContent = user.email;
+    $('#painel-atividades').hidden = access.role !== 'admin';
+    window.addEventListener('resize', () => this.ajustarFolha(), { signal: this.abortController.signal });
     this.eventos();
     this.render();
+    this.observarAtividades();
+    this.definirStatus('Dados sincronizados.');
   }
+
   get turma() { return this.estado.turmas[this.ano]; }
+
   usar(estado) {
     this.estado = estado;
     this.calc = new CalculadoraNotas(estado);
     $('#modo').value = estado.modo;
   }
+
+  configurarTurmas() {
+    const permitidas = new Set(this.access.classIds);
+    for (const option of $('#ano').options) {
+      option.disabled = !permitidas.has(option.value);
+      option.hidden = !permitidas.has(option.value);
+    }
+    $('#ano').value = this.ano;
+  }
+
   definir(caminho, valor) {
     const chaves = caminho.split('.'), ultima = chaves.pop();
-    chaves.reduce((o, k) => (o[k] ??= {}), this.estado)[ultima] = valor;
+    chaves.reduce((objeto, chave) => (objeto[chave] ??= {}), this.estado)[ultima] = valor;
   }
-  atualizar() { this.repo.salvar(this.estado); this.render(); }
+
+  clonarEstado(estado) {
+    return JSON.parse(JSON.stringify(estado));
+  }
+
+  definirStatus(mensagem, erro = false) {
+    $('#estado-sincronizacao').textContent = mensagem;
+    $('#tentar-salvar').hidden = !erro;
+  }
+
+  atualizar(acao, campo = '', classId = this.ano) {
+    this.pendingWrites += 1;
+    this.definirStatus('Salvando…');
+    const gravar = async () => {
+      const estado = this.clonarEstado(this.states.get(classId));
+      await this.repo.salvarDiario(classId, estado, this.user, acao, campo);
+    };
+    this.saveQueue = this.saveQueue.then(gravar, gravar).then(() => {
+      this.pendingWrites -= 1;
+      this.pendingSave = null;
+      if (this.pendingWrites === 0) this.definirStatus('Dados sincronizados.');
+      this.render();
+    }, error => {
+      this.pendingWrites -= 1;
+      const conflito = error.code === 'journal/conflict';
+      this.pendingSave = conflito ? null : { acao, campo, classId };
+      console.error('Não foi possível salvar o diário no Firestore.', error);
+      this.definirStatus(
+        conflito
+          ? 'Este diário mudou em outra sessão. Recarregue a página; a última alteração não foi salva.'
+          : 'Falha ao sincronizar. A alteração ainda não foi salva.',
+        !conflito,
+      );
+    });
+    return this.saveQueue;
+  }
+
   render() {
     const foco = document.activeElement?.dataset?.p;
     const abertos = new Set([...$('#doc').querySelectorAll('details[open]')].map(el => el.dataset.documento));
@@ -52,10 +125,10 @@ class App {
       window.scrollTo(0, scrollY);
     }
   }
+
   ajustarFolha() {
-    const area = $('#doc');
     const mobile = window.matchMedia('(max-width: 640px)').matches;
-    for (const visualizador of area.querySelectorAll('.visualizador')) {
+    for (const visualizador of $('#doc').querySelectorAll('.visualizador')) {
       visualizador.style.zoom = '1';
       if (mobile) continue;
       const folha = visualizador.querySelector('.lancamento, .folha-diario');
@@ -65,23 +138,85 @@ class App {
       visualizador.style.zoom = String(Math.max(0.1, disponivel / largura));
     }
   }
+
+  observarAtividades() {
+    if (this.access.role !== 'admin') return;
+    this.unsubscribeAtividades = this.repo.observarAtividades(
+      atividades => this.renderizarAtividades(atividades),
+      error => {
+        console.error('Não foi possível carregar o registro de atividades.', error);
+        $('#estado-atividades').textContent = 'Não foi possível carregar as atividades. Verifique a conexão.';
+      },
+    );
+  }
+
+  renderizarAtividades(atividades) {
+    const lista = $('#lista-atividades');
+    lista.replaceChildren();
+    if (!atividades.length) {
+      $('#estado-atividades').textContent = 'Nenhuma atividade registrada ainda.';
+      return;
+    }
+    $('#estado-atividades').textContent = `${atividades.length} atividades recentes.`;
+    for (const atividade of atividades) {
+      const classe = SERIES.find(({ id }) => id === atividade.classId)?.rotulo ?? 'Todas as turmas';
+      const instante = atividade.createdAt?.toDate?.();
+      const data = instante
+        ? new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).format(instante)
+        : 'Registrando horário…';
+      const campo = atividade.field ? ` — campo ${atividade.field}` : '';
+      const item = document.createElement('li');
+      item.textContent = `${atividade.actorEmail} — ${data} — ${classe} — ${ROTULOS_ACAO[atividade.action] ?? 'Atividade'}${campo}`;
+      lista.append(item);
+    }
+  }
+
   eventos() {
-    document.addEventListener('change', async e => {
-      const el = e.target;
-      if (el.dataset.p) this.definir(el.dataset.p, el.value.trim());
-      else if (el.dataset.falta) return this.falta(el.dataset.falta);
-      else if (el.id === 'ano') this.ano = el.value;
-      else if (el.id === 'bim') this.bim = +el.value;
-      else if (el.id === 'aluno') this.aluno = +el.value;
-      else if (el.id === 'modo') this.estado.modo = el.value;
-      else if (el.id === 'importar') {
-        try { this.usar(this.repo.montar(JSON.parse(await el.files[0].text()))); }
-        catch { return alert('Arquivo de backup inválido.'); }
+    const { signal } = this.abortController;
+    document.addEventListener('change', async event => {
+      const el = event.target;
+      if (el.dataset.p) {
+        const classId = this.ano;
+        this.definir(el.dataset.p, el.value.trim());
+        setTimeout(() => this.atualizar('edit', el.dataset.p, classId));
+      } else if (el.dataset.falta) {
+        return this.falta(el.dataset.falta);
+      } else if (el.id === 'ano') {
+        if (!this.states.has(el.value)) return;
+        this.ano = el.value;
+        this.usar(this.states.get(this.ano));
+        this.render();
+        return;
+      } else if (el.id === 'bim') {
+        this.bim = +el.value;
+        this.render();
+        return;
+      } else if (el.id === 'aluno') {
+        this.aluno = +el.value;
+        this.render();
+        return;
+      } else if (el.id === 'modo') {
+        this.estado.modo = el.value;
+        this.atualizar('settings', 'modo');
+      } else if (el.id === 'importar') {
+        try {
+          if (!el.files[0] || !confirm('O backup será enviado ao Firestore para a turma selecionada. Continuar?')) return;
+          const imported = this.schema.montar(JSON.parse(await el.files[0].text()));
+          imported.turmas = { ...this.schema.padrao().turmas, [this.ano]: imported.turmas[this.ano] };
+          this.states.set(this.ano, imported);
+          this.usar(imported);
+          await this.atualizar('backup-import', 'restauração');
+        } catch (error) {
+          console.error('Não foi possível restaurar o backup.', error);
+          alert('Arquivo inválido ou não foi possível restaurar o backup.');
+        } finally {
+          el.value = '';
+        }
       } else return;
-      setTimeout(() => this.atualizar()); // deixa o foco passar ao próximo campo
-    });
-    document.addEventListener('click', e => {
-      const el = e.target;
+    }, { signal });
+
+    document.addEventListener('click', event => {
+      const el = event.target;
       if (!el.closest('.acoes-saida')) $('.acoes-saida').open = false;
       if (el.tagName === 'BUTTON' && el.dataset.falta) this.falta(el.dataset.falta);
       else if (el.id === 'imprimir') {
@@ -94,19 +229,29 @@ class App {
           console.error('Falha ao exportar a planilha do diário.', error);
           alert('Não foi possível exportar a planilha. Tente novamente.');
         }
+      } else if (el.id === 'exportar') {
+        this.schema.exportar({ ...this.estado, turmas: { [this.ano]: this.turma } });
+      } else if (el.id === 'aplicar') {
+        $('#lista').value.split('\n').map(nome => nome.trim()).filter(Boolean).slice(0, 25)
+          .forEach((nome, i) => (this.turma.alunos[i].nome = nome));
+        this.atualizar('edit', 'lista de alunos');
+      } else if (el.id === 'tentar-salvar' && this.pendingSave) {
+        const { acao, campo, classId } = this.pendingSave;
+        this.atualizar(acao, campo, classId);
       }
-      else if (el.id === 'exportar') this.repo.exportar(this.estado);
-      else if (el.id === 'aplicar') {
-        $('#lista').value.split('\n').map(n => n.trim()).filter(Boolean).slice(0, 25)
-          .forEach((n, i) => (this.turma.alunos[i].nome = n));
-        this.atualizar();
-      }
-    });
+    }, { signal });
   }
+
   falta(info) {
-    const [i, chave] = info.split('|'), a = this.turma.alunos[i];
-    a.ausencias[chave] = !a.ausencias[chave];
-    this.atualizar();
+    const [indice, chave] = info.split('|'), aluno = this.turma.alunos[indice];
+    aluno.ausencias[chave] = !aluno.ausencias[chave];
+    this.atualizar('attendance', info);
+  }
+
+  dispose() {
+    this.abortController.abort();
+    this.unsubscribeAtividades?.();
   }
 }
-new App();
+
+export { App };

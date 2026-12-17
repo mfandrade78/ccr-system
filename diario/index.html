@@ -8,6 +8,28 @@
 <link rel="stylesheet" href="css/print.css" media="print">
 </head>
 <body>
+<section id="configuracao-firebase" class="tela-autenticacao" hidden>
+  <div class="cartao-autenticacao">
+    <img src="assets/logo-ccr.png" alt="Colégio Cristo Redentor">
+    <h1>Configuração pendente</h1>
+    <p>O acesso ao diário está bloqueado até que a secretaria configure o projeto Firebase e as regras de acesso.</p>
+    <p>Nenhum dado local foi enviado à nuvem e nenhum serviço pago foi ativado.</p>
+    <a href="https://github.com/mfandrade78/ccr-system/blob/main/README.md#autentica%C3%A7%C3%A3o-e-dados">Abrir instruções de configuração</a>
+  </div>
+</section>
+<section id="tela-login" class="tela-autenticacao" hidden>
+  <div class="cartao-autenticacao">
+    <img src="assets/logo-ccr.png" alt="Colégio Cristo Redentor">
+    <h1>Diário de classe</h1>
+    <p>Entre com a conta Google autorizada pela secretaria.</p>
+    <p>Os diários serão armazenados na nuvem. A secretaria poderá consultar os diários e o registro de acessos e alterações.</p>
+    <p id="mensagem-login" role="status" aria-live="polite"></p>
+    <button id="entrar-google" type="button" hidden>Entrar com Google</button>
+    <button id="sair-login" type="button" hidden>Sair da conta</button>
+    <button id="tentar-login-novamente" type="button" hidden>Tentar novamente</button>
+  </div>
+</section>
+<div id="aplicacao" hidden>
 <header class="tela">
   <div class="barra-superior">
     <strong class="marca"><img src="assets/logo-ccr.png" alt="Colégio Cristo Redentor"><span>DIÁRIO DE CLASSE</span></strong>
@@ -33,14 +55,29 @@
         <button id="exportar-planilha" type="button">XLSX</button>
       </div>
     </details>
+    <div class="sessao-usuario">
+      <span id="email-usuario"></span>
+      <span id="estado-sincronizacao" role="status" aria-live="polite"></span>
+      <button id="tentar-salvar" type="button" hidden>Tentar salvar</button>
+      <button id="sair-aplicacao" type="button">Sair</button>
+    </div>
   </div>
 </header>
+<details id="painel-atividades" class="secao-documento" hidden>
+  <summary>Atividades dos usuários</summary>
+  <div class="atividades-conteudo">
+    <p>Registro recente de acessos e alterações. Os valores de notas não são repetidos neste histórico.</p>
+    <p id="estado-atividades" role="status" aria-live="polite"></p>
+    <ol id="lista-atividades" aria-live="polite"></ol>
+  </div>
+</details>
 <main id="doc"></main>
 <footer class="tela">
   <label>Arredondamento <select id="modo"><option value="exemplo">6,51 sobe para 6,6</option><option value="planilha">6,551 sobe para 6,6</option></select></label>
   <button id="exportar">Salvar backup</button>
   <label>Restaurar backup <input type="file" id="importar" accept=".json"></label>
 </footer>
-<script type="module" src="js/App.js"></script>
+</div>
+<script type="module" src="js/main.js"></script>
 </body>
 </html>

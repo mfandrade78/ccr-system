@@ -1,8 +1,6 @@
 import { SERIES, Turma } from '../models/Turma.js';
 
 export class Repositorio {
-  chave = 'ccr-diario-v1';
-
   padrao() {
     const turmas = {};
     for (const { id } of SERIES) turmas[id] = new Turma(id);
@@ -17,14 +15,6 @@ export class Repositorio {
     };
   }
 
-  carregar() {
-    try {
-      const salvo = JSON.parse(localStorage.getItem(this.chave));
-      if (salvo) return this.montar(salvo);
-    } catch {}
-    return this.padrao();
-  }
-
   montar(d) {
     const base = this.padrao();
     const estado = { ...base, ...d, turmas: base.turmas };
@@ -32,10 +22,6 @@ export class Repositorio {
       estado.turmas[id] = new Turma(id, d.turmas?.[id]);
     }
     return estado;
-  }
-
-  salvar(estado) {
-    localStorage.setItem(this.chave, JSON.stringify(estado));
   }
 
   exportar(estado) {
