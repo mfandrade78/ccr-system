@@ -26,20 +26,20 @@ O sistema foi preparado para autenticação Google com Firebase Authentication, 
 
 Esta versão não ativa faturamento, Cloud Run, Cloud Functions ou qualquer serviço pago. Use o plano Firebase Spark e não associe uma conta de faturamento. O Firestore tem cotas gratuitas sujeitas aos limites atuais do Google; excedê-las pode impedir operações até que a cota seja renovada ou o responsável decida mudar o plano.
 
-Os dados existentes no `localStorage` dos navegadores não são lidos nem enviados automaticamente. Preserve esses navegadores e backups; uma migração deve ser planejada e iniciada explicitamente pela escola. Depois da configuração, novos lançamentos serão armazenados na nuvem. A secretaria pode consultar os diários e um registro recente de acessos e alterações. O registro contém conta, turma, horário e tipo/caminho do campo alterado, não os valores das notas. A interface informa os professores sobre esse registro.
+Os dados existentes no `localStorage` dos navegadores não são lidos nem enviados automaticamente. Preserve esses navegadores e backups; uma migração deve ser planejada e iniciada explicitamente pela escola. Depois da configuração, novos lançamentos serão armazenados na nuvem. A secretaria pode consultar os diários e a última atividade de cada conta. Esse registro é sobrescrito no próximo acesso/alteração; contém conta, turma, horário e tipo/caminho do campo, não os valores das notas. Não é um histórico ilimitado. A interface informa os professores sobre esse registro.
 
 ### Configuração inicial (sem ativar faturamento)
 
 1. A escola cria um projeto Firebase no plano **Spark**. Não associe faturamento nem altere para **Blaze**.
 2. Em **Authentication → Sign-in method**, habilite o provedor **Google**. Em **Settings → Authorized domains**, autorize `mfandrade78.github.io` e os domínios usados para teste.
-3. Crie o banco **Cloud Firestore**. Publique as regras de [`diario/firestore.rules`](./diario/firestore.rules) pela aba **Rules** antes de usar a aplicação.
+3. Crie o banco **Cloud Firestore**. Escolha com cuidado a região do banco (não é simples alterá-la depois). Publique as regras de [`diario/firestore.rules`](./diario/firestore.rules) pela aba **Rules** antes de usar a aplicação.
 4. Copie os valores da configuração do app Web Firebase para [`diario/js/firebase-config.js`](./diario/js/firebase-config.js). A configuração web é pública por natureza; nunca coloque chaves privadas de conta de serviço ou senhas nesse repositório.
 5. A escola cria e administra as contas Google. Cada conta deve entrar uma vez no site para aparecer em **Authentication → Users**. Copie o UID de cada conta.
 6. Na coleção `perfis` do Firestore, crie um documento por conta, usando o UID como ID. Campos:
    - secretaria: `email` (igual ao da conta, em minúsculas), `role: "admin"`, `active: true`, `classIds: []`;
    - professor: `email`, `role: "professor"`, `active: true`, `classIds: ["ID_DA_TURMA"]`.
 7. IDs válidos: `infantil-i`, `infantil-ii`, `infantil-iii`, `infantil-iv` e as strings `"1"` até `"9"`. Cada perfil de professor deve ter exatamente uma turma. O perfil da secretaria tem acesso a todas.
-8. Faça login e valide os acessos com contas de teste antes de publicar para a comunidade escolar.
+8. Faça login e valide os acessos com contas de teste antes de publicar para a comunidade escolar: sem perfil não há acesso; professor só lê/grava sua turma e não consulta atividades de outros; secretaria consulta todas as turmas e atividades.
 
 Mapeie `professor_nivel1` a `professor_nivel4` para `infantil-i` a `infantil-iv`, respectivamente. `professor_1ano` a `professor_9ano` correspondem às strings `"1"` a `"9"`. O e-mail gravado no perfil deve ser o endereço completo da conta.
 

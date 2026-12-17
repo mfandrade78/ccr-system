@@ -36,7 +36,9 @@ if (!firebaseConfigured) {
         await service.sair();
       } catch (error) {
         console.error('Não foi possível encerrar a sessão.', error);
-        loginMessage.textContent = 'Não foi possível encerrar a sessão. Verifique a conexão e tente novamente.';
+        const message = 'Não foi possível encerrar a sessão. Verifique a conexão e tente novamente.';
+        if (appScreen.hidden) loginMessage.textContent = message;
+        else $('#estado-sincronizacao').textContent = message;
       }
     }
 

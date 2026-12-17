@@ -15,7 +15,6 @@ const ROTULOS_ACAO = {
   attendance: 'Alterou uma presença/falta',
   settings: 'Alterou uma configuração',
   'backup-import': 'Restaurou um backup',
-  retry: 'Salvou uma alteração pendente',
 };
 
 class App {
@@ -157,8 +156,10 @@ class App {
       $('#estado-atividades').textContent = 'Nenhuma atividade registrada ainda.';
       return;
     }
-    $('#estado-atividades').textContent = `${atividades.length} atividades recentes.`;
-    for (const atividade of atividades) {
+    const ordenadas = [...atividades].sort((a, b) =>
+      (b.createdAt?.toMillis?.() ?? 0) - (a.createdAt?.toMillis?.() ?? 0));
+    $('#estado-atividades').textContent = `Última atividade de ${atividades.length} contas.`;
+    for (const atividade of ordenadas) {
       const classe = SERIES.find(({ id }) => id === atividade.classId)?.rotulo ?? 'Todas as turmas';
       const instante = atividade.createdAt?.toDate?.();
       const data = instante
