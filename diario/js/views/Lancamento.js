@@ -5,6 +5,8 @@ export class Lancamento extends Documento {
   orientacao = 'portrait';
 
   render() {
+    const bimestre = this.turma.bimestres[this.bim];
+    const temFrequenciaRegistrada = [1, 2, 3, 4].some(bi => this.turma.aulasDadas(bi) > 0);
     return `<section class="lancamento">
       <div class="titulo-formulario">
         ${this.marcaEscola()}
@@ -14,10 +16,15 @@ export class Lancamento extends Documento {
         ${this.identidade()}
         ${this.campoLinha('PROFESSOR(A)', 'professor')}
       </div>
+      <div class="meta-bimestre lancamento-meta">
+        <label>Aulas previstas ${this.campo(`turmas.${this.turma.ano}.bimestres.${this.bim}.previstas`, bimestre.previstas, 'type="number" min="0"')}</label>
+        <label>Período de ${this.campo(`turmas.${this.turma.ano}.bimestres.${this.bim}.de`, bimestre.de, 'type="date"')} a ${this.campo(`turmas.${this.turma.ano}.bimestres.${this.bim}.ate`, bimestre.ate, 'type="date"')}</label>
+        <label>Encerrado em ${this.campo(`turmas.${this.turma.ano}.bimestres.${this.bim}.encerrado`, bimestre.encerrado, 'type="date"')}</label>
+      </div>
       <h2>LANÇAMENTO DE NOTAS</h2>
       <table class="tabela notas">
         <thead><tr>
-          <th class="col-num">Nº</th><th class="col-aluno">ALUNO</th>
+          <th class="col-num">Nº</th><th class="col-aluno">ALUNO</th><th>Faltas<small>no bim.</small></th><th>%<small>freq. anual</small></th>
           <th>Freq.<small>atív. contínua</small></th><th>Sala<small>atív. contínua</small></th><th>Part.<small>atív. contínua</small></th>
           <th>Média<small>contínua</small></th><th>Proj.<small>prod. extra</small></th><th>Indiv.<small>prod. extra</small></th>
           <th>Média<small>extra</small></th><th>Prova</th><th>Média<small>bimestre</small></th>
@@ -25,9 +32,13 @@ export class Lancamento extends Documento {
         <tbody>${this.linhas(25, (a, i) => {
           const r = this.calc.bimestre(a, this.bim);
           const p = `turmas.${this.turma.ano}.alunos.${i}`;
+          const faltas = this.turma.faltas(a, this.bim);
+          const faltasAno = [1, 2, 3, 4].reduce((total, bi) => total + this.turma.faltas(a, bi), 0);
+          const frequencia = temFrequenciaRegistrada ? this.calc.frequencia(faltasAno) : null;
           return `<tr>
             <td>${this.num(i)}</td>
             <td>${this.campo(`${p}.nome`, a.nome, 'class="nome-aluno"')}</td>
+            <td class="calculado">${faltas}</td><td class="calculado">${frequencia == null ? '' : `${frequencia}%`}</td>
             ${this.nota(p, 'freq', r.freq)}${this.nota(p, 'sala', r.sala)}${this.nota(p, 'part', r.part)}
             <td class="calculado">${fmt(r.continua)}</td>
             ${this.nota(p, 'proj', r.proj)}${this.nota(p, 'indiv', r.indiv)}

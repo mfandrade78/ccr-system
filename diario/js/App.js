@@ -2,10 +2,8 @@ import { Repositorio } from './services/Repositorio.js';
 import { CalculadoraNotas } from './services/CalculadoraNotas.js';
 import { ExportadorPlanilha } from './services/ExportadorPlanilha.js';
 import { Lancamento } from './views/Lancamento.js';
-import { QuadroRendimento } from './views/QuadroRendimento.js';
 import { ConteudoMinistrado } from './views/ConteudoMinistrado.js';
 import { Frequencia } from './views/Frequencia.js';
-import { Aproveitamento } from './views/Aproveitamento.js';
 import { Canhoto } from './views/Canhoto.js';
 
 const $ = s => document.querySelector(s);
@@ -16,7 +14,7 @@ class App {
   ano = '6'; bim = 4; aluno = 0; atual = 0;
   constructor() {
     this.usar(this.repo.carregar());
-    this.docs = [Lancamento, QuadroRendimento, ConteudoMinistrado, Frequencia, Aproveitamento, Canhoto].map(C => new C(this));
+    this.docs = [Lancamento, ConteudoMinistrado, Frequencia, Canhoto].map(C => new C(this));
     this.pagina = document.head.appendChild(document.createElement('style'));
     this.fitScale = null;
     this.fitOrientation = null;

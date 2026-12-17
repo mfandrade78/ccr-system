@@ -20,13 +20,13 @@ export class Frequencia extends Documento {
     return `<section class="folha-diario frequencia-folha">
       <header class="cabecalho-folha">${this.marcaEscola()}
       <h2>REGISTRO DE FREQUÊNCIA</h2><div class="dados-folha">${this.cabecalho()}</div></header>
-      <div class="legenda">Clique no quadrado para marcar falta.</div>
+      <div class="legenda">Presença: verde (P). Clique para registrar falta: vermelho (F).</div>
       <table class="tabela frequencia"><thead><tr><th>Nº</th><th>Aluno</th>${cols}<th>Total</th></tr></thead>
       <tbody>${this.linhas(25, (a, i) => `<tr><td>${this.num(i)}</td>
         <td>${this.campo(`turmas.${this.turma.ano}.alunos.${i}.nome`, a.nome, 'class="nome-aluno"')}</td>
         ${aulas.map((_, j) => {
           const ausente = a.ausencias[`${this.bim}-${j}-${0}`];
-          return `<td><button type="button" class="falta ${ausente ? 'marcada' : ''}" data-falta="${i}|${this.bim}-${j}-0" aria-label="Alternar falta">${ausente ? 'F' : ''}</button></td>`;
+          return `<td><button type="button" class="falta ${ausente ? 'marcada' : 'presente'}" data-falta="${i}|${this.bim}-${j}-0" aria-label="${ausente ? 'Marcar presença' : 'Registrar falta'}" aria-pressed="${Boolean(ausente)}">${ausente ? 'F' : 'P'}</button></td>`;
         }).join('')}
         <td class="calculado">${this.turma.faltas(a, this.bim)}</td></tr>`)}</tbody></table>
     </section>`;

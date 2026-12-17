@@ -24,13 +24,14 @@ function formatarData(valor) {
   return partes ? `${partes[3]}/${partes[2]}/${partes[1]}` : '';
 }
 
-function metadados(titulo, estado, turma, bim) {
+function metadados(titulo, estado, turma, bim, complemento = []) {
   return [
     ['', estado.escola],
     ['', `Diário de classe | ${titulo}`],
     [turma.tipoEtapa, turma.rotulo, 'Turma', estado.turma, 'Turno', estado.turno],
     ['Disciplina', estado.disciplina, 'Professor(a)', estado.professor],
     ['Bimestre', `${bim}º`],
+    complemento,
     [],
   ];
 }
@@ -45,19 +46,24 @@ function colunaExcel(numero) {
   return nome;
 }
 
-function estiloCelula(planilha, indiceLinha, indiceColuna) {
+function estiloCelula(planilha, indiceLinha, indiceColuna, valor) {
   if (indiceLinha === 0) return indiceColuna === 1 ? 1 : 0;
   if (indiceLinha === 1) return indiceColuna === 1 ? 2 : 0;
-  if (indiceLinha >= 2 && indiceLinha <= 4) {
-    return indiceColuna < 6 && indiceColuna % 2 === 0 ? 3 : indiceColuna < 6 ? 8 : 0;
+  if (indiceLinha >= 2 && indiceLinha <= 5) {
+    const maxColuna = indiceLinha === 3 ? 4 : indiceLinha === 5 ? 8 : 6;
+    return indiceColuna < maxColuna && indiceColuna % 2 === 0 ? 3 : indiceColuna < maxColuna ? 8 : 0;
   }
-  if (indiceLinha === 6) return 4;
-  if (planilha.nome === 'Frequência' && (indiceLinha === 7 || indiceLinha === 8)) {
+  if (indiceLinha === 7) return 4;
+  if (planilha.nome === 'Frequência' && (indiceLinha === 8 || indiceLinha === 9)) {
     return indiceColuna === 1 ? 3 : 5;
   }
 
-  const inicioDados = planilha.nome === 'Frequência' ? 9 : 7;
+  const inicioDados = planilha.nome === 'Frequência' ? 10 : 8;
   if (indiceLinha < inicioDados) return 5;
+  if (planilha.nome === 'Frequência' && indiceColuna > 1 && indiceColuna < planilha.linhas[7].length - 1) {
+    if (valor === 'P') return 9;
+    if (valor === 'F') return 10;
+  }
   if (planilha.colunasCalculadas.includes(indiceColuna)) return 7;
   if (planilha.colunasTexto.includes(indiceColuna)) return 6;
   return 5;
@@ -81,8 +87,8 @@ function planilhaXml(planilha) {
   const dados = linhas.map((linha, indiceLinha) => {
     const celulas = linha.map((valor, indiceColuna) =>
       celulaXml(valor, `${colunaExcel(indiceColuna + 1)}${indiceLinha + 1}`,
-        estiloCelula(planilha, indiceLinha, indiceColuna))).join('');
-    const altura = indiceLinha === 0 ? 32 : indiceLinha === 1 ? 22 : indiceLinha === 6 ? 34 : 20;
+        estiloCelula(planilha, indiceLinha, indiceColuna, valor))).join('');
+    const altura = indiceLinha === 0 ? 32 : indiceLinha === 1 ? 22 : indiceLinha === 7 ? 34 : 20;
     return `<row r="${indiceLinha + 1}" ht="${altura}" customHeight="1">${celulas}</row>`;
   }).join('');
   const colunas = planilha.larguras.map((largura, indice) =>
@@ -93,17 +99,19 @@ function planilhaXml(planilha) {
 
 function estilosXml() {
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
-    <fonts count="4">
+    <fonts count="5">
       <font><sz val="10"/><color rgb="FF20372A"/><name val="Arial"/><family val="2"/></font>
       <font><b/><sz val="14"/><color rgb="FF11663A"/><name val="Georgia"/><family val="3"/></font>
       <font><b/><sz val="10"/><color rgb="FF11663A"/><name val="Arial"/><family val="2"/></font>
       <font><b/><sz val="9"/><color rgb="FF11663A"/><name val="Arial"/><family val="2"/></font>
+      <font><b/><sz val="9"/><color rgb="FFFFFFFF"/><name val="Arial"/><family val="2"/></font>
     </fonts>
-    <fills count="4">
+    <fills count="5">
       <fill><patternFill patternType="none"/></fill>
       <fill><patternFill patternType="gray125"/></fill>
       <fill><patternFill patternType="solid"><fgColor rgb="FFE8F3EB"/><bgColor indexed="64"/></patternFill></fill>
       <fill><patternFill patternType="solid"><fgColor rgb="FFEDF6EF"/><bgColor indexed="64"/></patternFill></fill>
+      <fill><patternFill patternType="solid"><fgColor rgb="FFC62828"/><bgColor indexed="64"/></patternFill></fill>
     </fills>
     <borders count="3">
       <border><left/><right/><top/><bottom/><diagonal/></border>
@@ -111,7 +119,7 @@ function estilosXml() {
       <border><left/><right/><top/><bottom style="medium"><color rgb="FF16834A"/></bottom><diagonal/></border>
     </borders>
       <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
-    <cellXfs count="9">
+    <cellXfs count="11">
       <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
       <xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>
       <xf numFmtId="0" fontId="2" fillId="0" borderId="2" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>
@@ -119,8 +127,10 @@ function estilosXml() {
       <xf numFmtId="0" fontId="3" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
       <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
       <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>
-      <xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+      <xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
       <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>
+      <xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+      <xf numFmtId="0" fontId="4" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
     </cellXfs>
     <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
   </styleSheet>`;
@@ -233,41 +243,28 @@ export class ExportadorPlanilha {
       {
         nome: 'Lançamento',
         orientacao: 'portrait',
-        larguras: [9, 28, 15, 15, 16, 14, 12, 12, 13, 10, 15],
+        larguras: [7, 24, 10, 12, 11, 11, 12, 10, 9, 11, 10, 8, 12],
         colunasTexto: [1],
-        colunasCalculadas: [5, 8, 10],
+        colunasCalculadas: [2, 3, 7, 10, 12],
         linhas: [
-          ...metadados('Lançamento de notas', estado, turma, bim),
-          ['Nº', 'Aluno', 'Freq. atividade contínua', 'Sala atividade contínua', 'Participação atividade contínua',
-            'Média contínua', 'Projeto', 'Individual', 'Média extra', 'Prova', 'Média do bimestre'],
+          ...metadados('Lançamento de notas', estado, turma, bim, [
+            'Aulas previstas', bimestre.previstas, 'Período de', formatarData(bimestre.de),
+            'a', formatarData(bimestre.ate), 'Encerrado em', formatarData(bimestre.encerrado),
+          ]),
+          ['Nº', 'Aluno', 'Faltas no bim.', 'Freq. anual', 'Freq. atividade contínua',
+            'Sala atividade contínua', 'Participação atividade contínua', 'Média contínua',
+            'Projeto', 'Individual', 'Média extra', 'Prova', 'Média do bimestre'],
           ...alunos.map(aluno => {
             const nota = aluno.notas[bim] ?? {};
             const resultado = calc.bimestre(aluno, bim);
-            return [
-              aluno.numero, aluno.nome, numeroOuTexto(nota.freq), numeroOuTexto(nota.sala),
-              numeroOuTexto(nota.part), resultado.continua ?? '', numeroOuTexto(nota.proj),
-              numeroOuTexto(nota.indiv), resultado.extra ?? '', numeroOuTexto(nota.prova),
-              resultado.media ?? '',
-            ];
-          }),
-        ],
-      },
-      {
-        nome: 'Rendimento',
-        orientacao: 'landscape',
-        larguras: [9, 28, 16, 14, 18, 15, 16],
-        colunasTexto: [1],
-        colunasCalculadas: [2, 3, 4, 5, 6],
-        linhas: [
-          ...metadados('Quadro de rendimento', estado, turma, bim),
-          ['Nº', 'Aluno', 'Faltas no bimestre', 'Faltas anuais', 'Frequência anual (%)', 'Média do bimestre', 'Resultado'],
-          ...alunos.map(aluno => {
             const faltasAno = DIAS_BIMESTRES.reduce((total, numero) => total + turma.faltas(aluno, numero), 0);
-            const media = calc.bimestre(aluno, bim).media;
             return [
-              aluno.numero, aluno.nome, turma.faltas(aluno, bim), faltasAno,
-              temFrequencia ? calc.frequencia(faltasAno) : '',
-              media ?? '', media == null ? '' : media >= 7 ? 'Aprovado' : 'Pendente',
+              aluno.numero, aluno.nome, turma.faltas(aluno, bim),
+              temFrequencia ? `${calc.frequencia(faltasAno)}%` : '',
+              numeroOuTexto(nota.freq), numeroOuTexto(nota.sala), numeroOuTexto(nota.part),
+              resultado.continua ?? '', numeroOuTexto(nota.proj), numeroOuTexto(nota.indiv),
+              resultado.extra ?? '', numeroOuTexto(nota.prova),
+              resultado.media ?? '',
             ];
           }),
         ],
@@ -297,29 +294,9 @@ export class ExportadorPlanilha {
           ['', 'Aulas no dia', ...bimestre.aulas.map(aula => numeroOuTexto(aula.qtd)), ''],
           ...alunos.map(aluno => [
             aluno.numero, aluno.nome,
-            ...bimestre.aulas.map((_, indice) => aluno.ausencias[`${bim}-${indice}-0`] ? 'F' : ''),
+            ...bimestre.aulas.map((_, indice) => aluno.ausencias[`${bim}-${indice}-0`] ? 'F' : 'P'),
             turma.faltas(aluno, bim),
           ]),
-        ],
-      },
-      {
-        nome: 'Aproveitamento',
-        orientacao: 'landscape',
-        larguras: [9, 28, 15, 14, 10, 16, 13, 13],
-        colunasTexto: [1],
-        colunasCalculadas: [2, 3, 5, 6, 7],
-        linhas: [
-          ...metadados('Aproveitamento bimestral', estado, turma, bim),
-          ['Nº', 'Aluno', 'Média contínua', 'Média extra', 'Prova', 'Média do bimestre', 'Total anual', 'Média anual'],
-          ...alunos.map(aluno => {
-            const resultado = calc.bimestre(aluno, bim);
-            const anual = calc.anual(aluno);
-            return [
-              aluno.numero, aluno.nome, resultado.continua ?? '', resultado.extra ?? '',
-              numeroOuTexto(aluno.notas[bim]?.prova), resultado.media ?? '',
-              anual.total ?? '', anual.media ?? '',
-            ];
-          }),
         ],
       },
       {
