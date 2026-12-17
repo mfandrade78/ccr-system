@@ -47,6 +47,10 @@ Os perfis só podem ser alterados no Firebase Console por uma pessoa administrad
 
 O app usa o Firebase JavaScript SDK pelo CDN oficial do Google. O identificador de projeto e a configuração web não substituem regras de banco: a segurança depende das regras Firestore publicadas.
 
+### Modo de apresentação
+
+Enquanto `firebase-config.js` estiver sem configuração, a página oferece entrada demonstrativa como professor (selecionando uma turma) ou secretaria (todas as turmas). Os nomes e lançamentos são fictícios. Alterações ficam apenas neste navegador, em uma chave de armazenamento separada dos dados antigos; não são sincronizadas nem protegidas por autenticação. **Não use esse modo com dados reais de alunos.** O botão **Limpar dados de demonstração** apaga somente esse conjunto fictício. Assim que a configuração Firebase for preenchida, os botões de demonstração desaparecem e o login volta a ser obrigatório.
+
 ## Funcionalidades
 
 O diário reúne **Lançamento**, **Conteúdo ministrado**, **Frequência** e **Canhoto** em uma única página. Clique no título de cada seção para expandir ou recolher seu conteúdo; é possível manter várias seções abertas. O menu **Exportar** permite imprimir as seções ou exportar uma planilha Excel editável com uma aba por seção, para a turma e o bimestre selecionados.

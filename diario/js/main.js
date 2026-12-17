@@ -1,5 +1,6 @@
 import { resolverAcesso } from './auth/permissions.js';
 import { firebaseConfig, firebaseConfigured } from './firebase-config.js';
+import { SERIES } from './models/Turma.js';
 import { App } from './App.js';
 
 const $ = selector => document.querySelector(selector);
@@ -10,6 +11,9 @@ const loginMessage = $('#mensagem-login');
 const loginButton = $('#entrar-google');
 const loginSignOutButton = $('#sair-login');
 const retryButton = $('#tentar-login-novamente');
+let sairDaAplicacao = () => {};
+
+$('#sair-aplicacao').addEventListener('click', () => sairDaAplicacao());
 
 function mostrarLogin(message, signedIn = false) {
   setupScreen.hidden = true;
@@ -23,7 +27,60 @@ function mostrarLogin(message, signedIn = false) {
 
 if (!firebaseConfigured) {
   setupScreen.hidden = false;
+  let demoApp = null;
+
+  async function voltarAoModoApresentacao() {
+    demoApp?.dispose();
+    demoApp = null;
+    appScreen.hidden = true;
+    $('#selo-demo').hidden = true;
+    $('#mensagem-demo').textContent = '';
+    setupScreen.hidden = false;
+  }
+
+  async function iniciarDemo(role) {
+    const buttons = [$('#demo-professor'), $('#demo-secretaria')];
+    buttons.forEach(button => { button.disabled = true; });
+    $('#mensagem-demo').textContent = 'Preparando dados fictícios…';
+    try {
+      const { DemoService } = await import('./services/DemoService.js');
+      const service = new DemoService();
+      const classId = role === 'admin' ? 'all' : $('#demo-turma').value;
+      const classIds = role === 'admin' ? SERIES.map(({ id }) => id) : [classId];
+      const user = role === 'admin'
+        ? { uid: 'demo-secretaria', email: 'secretaria@demonstracao.invalid' }
+        : { uid: `demo-professor-${classId}`, email: `professor.${classId}@demonstracao.invalid` };
+      const access = { role, classIds };
+      const states = await service.carregarDiarios(classIds);
+      await service.registrarAcesso(user, classId);
+      demoApp = new App({ service, user, access, states });
+      $('#selo-demo').hidden = false;
+      setupScreen.hidden = true;
+      appScreen.hidden = false;
+      sairDaAplicacao = voltarAoModoApresentacao;
+    } catch (error) {
+      console.error('Não foi possível iniciar o modo de demonstração.', error);
+      $('#mensagem-demo').textContent = 'Não foi possível abrir a demonstração. Tente limpar os dados locais e iniciar novamente.';
+    } finally {
+      buttons.forEach(button => { button.disabled = false; });
+    }
+  }
+
+  $('#demo-professor').addEventListener('click', () => iniciarDemo('professor'));
+  $('#demo-secretaria').addEventListener('click', () => iniciarDemo('admin'));
+  $('#limpar-demo').addEventListener('click', async () => {
+    if (!confirm('Apagar somente os dados fictícios salvos neste navegador?')) return;
+    try {
+      const { DemoService } = await import('./services/DemoService.js');
+      DemoService.limpar();
+      $('#mensagem-demo').textContent = 'Dados da demonstração apagados. Ao entrar novamente, os exemplos serão recriados.';
+    } catch (error) {
+      console.error('Não foi possível limpar os dados da demonstração.', error);
+      $('#mensagem-demo').textContent = 'Não foi possível limpar os dados da demonstração.';
+    }
+  });
 } else {
+  $('#demo-acesso').hidden = true;
   try {
     const { FirebaseService } = await import('./services/FirebaseService.js');
     const service = new FirebaseService(firebaseConfig);
@@ -81,7 +138,7 @@ if (!firebaseConfigured) {
     });
     loginSignOutButton.addEventListener('click', encerrarSessao);
     retryButton.addEventListener('click', () => iniciarAplicacao(service.usuarioAtual()));
-    $('#sair-aplicacao').addEventListener('click', encerrarSessao);
+    sairDaAplicacao = encerrarSessao;
 
     service.aoMudarAutenticacao(user => {
       if (!user) {

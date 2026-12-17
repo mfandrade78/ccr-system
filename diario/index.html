@@ -9,12 +9,30 @@
 </head>
 <body>
 <section id="configuracao-firebase" class="tela-autenticacao" hidden>
-  <div class="cartao-autenticacao">
+  <div class="cartao-autenticacao cartao-demonstracao">
     <img src="assets/logo-ccr.png" alt="Colégio Cristo Redentor">
     <h1>Configuração pendente</h1>
     <p>O acesso ao diário está bloqueado até que a secretaria configure o projeto Firebase e as regras de acesso.</p>
     <p>Nenhum dado local foi enviado à nuvem e nenhum serviço pago foi ativado.</p>
     <a href="https://github.com/mfandrade78/ccr-system/blob/main/README.md#autentica%C3%A7%C3%A3o-e-dados">Abrir instruções de configuração</a>
+    <section id="demo-acesso" class="demo-acesso">
+      <h2>Modo apresentação</h2>
+      <p>Use apenas os dados fictícios da demonstração. As alterações ficam neste navegador, não têm proteção por login e não são enviadas à escola.</p>
+      <label for="demo-turma">Turma para a demonstração como professor</label>
+      <select id="demo-turma">
+        <option value="infantil-i">Infantil I</option><option value="infantil-ii">Infantil II</option>
+        <option value="infantil-iii">Infantil III</option><option value="infantil-iv">Infantil IV</option>
+        <option value="1">1º ano</option><option value="2">2º ano</option><option value="3">3º ano</option>
+        <option value="4">4º ano</option><option value="5">5º ano</option><option value="6" selected>6º ano</option>
+        <option value="7">7º ano</option><option value="8">8º ano</option><option value="9">9º ano</option>
+      </select>
+      <div class="demo-botoes">
+        <button id="demo-professor" type="button">Entrar como professor</button>
+        <button id="demo-secretaria" type="button">Entrar como secretaria</button>
+        <button id="limpar-demo" type="button">Limpar dados de demonstração</button>
+      </div>
+      <p id="mensagem-demo" role="status" aria-live="polite"></p>
+    </section>
   </div>
 </section>
 <section id="tela-login" class="tela-autenticacao" hidden>
@@ -56,6 +74,7 @@
       </div>
     </details>
     <div class="sessao-usuario">
+      <strong id="selo-demo" class="selo-demo" hidden>DEMONSTRAÇÃO — sem login</strong>
       <span id="email-usuario"></span>
       <span id="estado-sincronizacao" role="status" aria-live="polite"></span>
       <button id="tentar-salvar" type="button" hidden>Tentar salvar</button>
@@ -77,6 +96,7 @@
   <button id="exportar">Salvar backup</button>
   <label>Restaurar backup <input type="file" id="importar" accept=".json"></label>
 </footer>
+<p class="creditos">© Matheus Cardoso de Andrade e Colégio Cristo Redentor. Todos os direitos reservados.</p>
 </div>
 <script type="module" src="js/main.js"></script>
 </body>

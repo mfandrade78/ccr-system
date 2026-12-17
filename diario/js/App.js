@@ -8,6 +8,7 @@ import { Frequencia } from './views/Frequencia.js';
 import { Canhoto } from './views/Canhoto.js';
 
 const $ = selector => document.querySelector(selector);
+const dataAtividade = value => value?.toDate?.() ?? (value ? new Date(value) : null);
 
 const ROTULOS_ACAO = {
   'session-start': 'Iniciou uma sessão',
@@ -41,7 +42,7 @@ class App {
     this.eventos();
     this.render();
     this.observarAtividades();
-    this.definirStatus('Dados sincronizados.');
+    this.definirStatus(this.repo.isDemo ? 'Salvo neste navegador (demonstração).' : 'Dados sincronizados.');
   }
 
   get turma() { return this.estado.turmas[this.ano]; }
@@ -77,7 +78,7 @@ class App {
 
   atualizar(acao, campo = '', classId = this.ano) {
     this.pendingWrites += 1;
-    this.definirStatus('Salvando…');
+    this.definirStatus(this.repo.isDemo ? 'Salvando demonstração…' : 'Salvando…');
     const gravar = async () => {
       const estado = this.clonarEstado(this.states.get(classId));
       await this.repo.salvarDiario(classId, estado, this.user, acao, campo);
@@ -85,17 +86,24 @@ class App {
     this.saveQueue = this.saveQueue.then(gravar, gravar).then(() => {
       this.pendingWrites -= 1;
       this.pendingSave = null;
-      if (this.pendingWrites === 0) this.definirStatus('Dados sincronizados.');
+      if (this.pendingWrites === 0) {
+        this.definirStatus(this.repo.isDemo ? 'Salvo neste navegador (demonstração).' : 'Dados sincronizados.');
+      }
       this.render();
     }, error => {
       this.pendingWrites -= 1;
       const conflito = error.code === 'journal/conflict';
       this.pendingSave = conflito ? null : { acao, campo, classId };
-      console.error('Não foi possível salvar o diário no Firestore.', error);
+      console.error(
+        this.repo.isDemo ? 'Não foi possível salvar a demonstração neste navegador.' : 'Não foi possível salvar o diário no Firestore.',
+        error,
+      );
       this.definirStatus(
-        conflito
-          ? 'Este diário mudou em outra sessão. Recarregue a página; a última alteração não foi salva.'
-          : 'Falha ao sincronizar. A alteração ainda não foi salva.',
+        this.repo.isDemo
+          ? 'Falha ao salvar a demonstração neste navegador.'
+          : conflito
+            ? 'Este diário mudou em outra sessão. Recarregue a página; a última alteração não foi salva.'
+            : 'Falha ao sincronizar. A alteração ainda não foi salva.',
         !conflito,
       );
     });
@@ -157,12 +165,13 @@ class App {
       return;
     }
     const ordenadas = [...atividades].sort((a, b) =>
-      (b.createdAt?.toMillis?.() ?? 0) - (a.createdAt?.toMillis?.() ?? 0));
+      (dataAtividade(b.createdAt)?.getTime() ?? 0) - (dataAtividade(a.createdAt)?.getTime() ?? 0));
     $('#estado-atividades').textContent = `Última atividade de ${atividades.length} contas.`;
     for (const atividade of ordenadas) {
       const classe = SERIES.find(({ id }) => id === atividade.classId)?.rotulo ?? 'Todas as turmas';
-      const instante = atividade.createdAt?.toDate?.();
+      const instante = dataAtividade(atividade.createdAt);
       const data = instante
+        && !Number.isNaN(instante.getTime())
         ? new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).format(instante)
         : 'Registrando horário…';
       const campo = atividade.field ? ` — campo ${atividade.field}` : '';
@@ -201,7 +210,10 @@ class App {
         this.atualizar('settings', 'modo');
       } else if (el.id === 'importar') {
         try {
-          if (!el.files[0] || !confirm('O backup será enviado ao Firestore para a turma selecionada. Continuar?')) return;
+          const destino = this.repo.isDemo
+            ? 'A demonstração será atualizada apenas neste navegador.'
+            : 'O backup será enviado ao Firestore para a turma selecionada.';
+          if (!el.files[0] || !confirm(`${destino} Continuar?`)) return;
           const imported = this.schema.montar(JSON.parse(await el.files[0].text()));
           imported.turmas = { ...this.schema.padrao().turmas, [this.ano]: imported.turmas[this.ano] };
           this.states.set(this.ano, imported);
