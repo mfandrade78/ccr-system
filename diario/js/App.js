@@ -32,6 +32,10 @@ class App {
     this.pendingWrites = 0;
     this.pendingSave = null;
     this.saveQueue = Promise.resolve();
+    this.professores = [];
+    this.atividades = [];
+    this.visualizandoProfessor = null;
+    this.anoVisaoGeral = this.ano;
     this.abortController = new AbortController();
     this.usar(this.states.get(this.ano));
     this.docs = [Lancamento, ConteudoMinistrado, Frequencia, Canhoto].map(View => new View(this));
@@ -54,12 +58,15 @@ class App {
   }
 
   configurarTurmas() {
-    const permitidas = new Set(this.access.classIds);
+    const permitidas = new Set(
+      this.visualizandoProfessor ? [this.visualizandoProfessor.classId] : this.access.classIds,
+    );
     for (const option of $('#ano').options) {
       option.disabled = !permitidas.has(option.value);
       option.hidden = !permitidas.has(option.value);
     }
     $('#ano').value = this.ano;
+    $('#ano').disabled = Boolean(this.visualizandoProfessor);
   }
 
   definir(caminho, valor) {
@@ -122,6 +129,11 @@ class App {
           <div class="visualizador ${doc.orientacao}">${doc.render()}</div>
         </div>
       </details>`).join('');
+    if (this.visualizandoProfessor) {
+      for (const control of $('#doc').querySelectorAll('input, textarea, select, button')) {
+        control.disabled = true;
+      }
+    }
     for (const [indice, esquerda] of rolagens) {
       const conteudo = $(`[data-documento="${indice}"] .documento-conteudo`);
       if (conteudo) conteudo.scrollLeft = esquerda;
@@ -148,6 +160,7 @@ class App {
 
   observarAtividades() {
     if (this.access.role !== 'admin') return;
+    void this.carregarProfessores();
     this.unsubscribeAtividades = this.repo.observarAtividades(
       atividades => this.renderizarAtividades(atividades),
       error => {
@@ -157,7 +170,91 @@ class App {
     );
   }
 
+  async carregarProfessores() {
+    try {
+      this.professores = await this.repo.listarProfessores();
+      this.renderizarSelecaoProfessores();
+    } catch (error) {
+      console.error('Não foi possível carregar a lista de professores.', error);
+      $('#professor-diario').replaceChildren(new Option('Não foi possível carregar professores', ''));
+      $('#visualizar-diario').disabled = true;
+      $('#estado-visualizacao').textContent = 'Não foi possível carregar os professores. Verifique a conexão e as permissões.';
+    }
+  }
+
+  renderizarSelecaoProfessores() {
+    const select = $('#professor-diario');
+    const selecionado = select.value;
+    select.replaceChildren(new Option('Selecione um professor', ''));
+    const atividadesPorUid = new Map(this.atividades.map(item => [item.actorUid, item]));
+    for (const professor of [...this.professores].sort((a, b) => a.email.localeCompare(b.email, 'pt-BR'))) {
+      const classe = SERIES.find(({ id }) => id === professor.classId)?.rotulo ?? professor.classId;
+      const atividade = atividadesPorUid.get(professor.uid);
+      const instante = dataAtividade(atividade?.createdAt);
+      const ultimaAtividade = instante && !Number.isNaN(instante.getTime())
+        ? new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).format(instante)
+        : '';
+      const sufixo = atividade
+        ? ` — última atividade ${ultimaAtividade || 'registrada'}`
+        : ' — ainda sem atividade';
+      select.add(new Option(`${professor.email} — ${classe}${sufixo}`, professor.uid));
+    }
+    if (this.professores.some(({ uid }) => uid === selecionado)) select.value = selecionado;
+    $('#visualizar-diario').disabled = !select.value;
+  }
+
+  async visualizarDiarioDoProfessor(uid) {
+    if (this.access.role !== 'admin') return;
+    const professor = this.professores.find(item => item.uid === uid);
+    if (!professor) {
+      $('#estado-visualizacao').textContent = 'Selecione um professor válido.';
+      return;
+    }
+
+    const button = $('#visualizar-diario');
+    button.disabled = true;
+    $('#estado-visualizacao').textContent = `Carregando o diário de ${professor.email}…`;
+    try {
+      const diarios = await this.repo.carregarDiarios([professor.classId]);
+      const estado = diarios.get(professor.classId);
+      if (!estado) throw new Error('O diário da turma selecionada não foi retornado.');
+      if (!this.visualizandoProfessor) this.anoVisaoGeral = this.ano;
+      this.states.set(professor.classId, estado);
+      this.visualizandoProfessor = professor;
+      this.ano = professor.classId;
+      this.usar(estado);
+      this.configurarTurmas();
+      this.render();
+      const classe = SERIES.find(({ id }) => id === professor.classId)?.rotulo ?? professor.classId;
+      const aviso = `Diário de ${professor.email} — ${classe}. Visualização somente leitura.`;
+      $('#estado-visualizacao').textContent = `Visualizando o diário de ${professor.email} — ${classe}, em modo somente leitura.`;
+      $('#texto-diario-professor').textContent = aviso;
+      $('#diario-professor-aberto').hidden = false;
+      $('#encerrar-visualizacao').hidden = false;
+    } catch (error) {
+      console.error('Não foi possível carregar o diário do professor.', error);
+      $('#estado-visualizacao').textContent = 'Não foi possível carregar este diário. Verifique a conexão e tente novamente.';
+    } finally {
+      button.disabled = !$('#professor-diario').value;
+    }
+  }
+
+  encerrarVisualizacaoProfessor() {
+    if (!this.visualizandoProfessor) return;
+    this.visualizandoProfessor = null;
+    this.ano = this.anoVisaoGeral;
+    this.usar(this.states.get(this.ano));
+    this.configurarTurmas();
+    this.render();
+    $('#encerrar-visualizacao').hidden = true;
+    $('#estado-visualizacao').textContent = '';
+    $('#diario-professor-aberto').hidden = true;
+    $('#texto-diario-professor').textContent = '';
+  }
+
   renderizarAtividades(atividades) {
+    this.atividades = atividades;
+    this.renderizarSelecaoProfessores();
     const lista = $('#lista-atividades');
     lista.replaceChildren();
     if (!atividades.length) {
@@ -185,7 +282,9 @@ class App {
     const { signal } = this.abortController;
     document.addEventListener('change', async event => {
       const el = event.target;
-      if (el.dataset.p) {
+      if (el.id === 'professor-diario') {
+        $('#visualizar-diario').disabled = !el.value;
+      } else if (el.dataset.p) {
         const classId = this.ano;
         this.definir(el.dataset.p, el.value.trim());
         setTimeout(() => this.atualizar('edit', el.dataset.p, classId));
@@ -231,7 +330,11 @@ class App {
     document.addEventListener('click', event => {
       const el = event.target;
       if (!el.closest('.acoes-saida')) $('.acoes-saida').open = false;
-      if (el.tagName === 'BUTTON' && el.dataset.falta) this.falta(el.dataset.falta);
+      if (el.id === 'visualizar-diario') {
+        void this.visualizarDiarioDoProfessor($('#professor-diario').value);
+      } else if (el.id === 'encerrar-visualizacao') {
+        this.encerrarVisualizacaoProfessor();
+      } else if (el.tagName === 'BUTTON' && el.dataset.falta) this.falta(el.dataset.falta);
       else if (el.id === 'imprimir') {
         $('.acoes-saida').open = false;
         window.print();

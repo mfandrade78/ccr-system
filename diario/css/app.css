@@ -202,6 +202,30 @@ button:hover { background: var(--verde-suave); cursor: pointer; }
   overscroll-behavior-x: contain;
 }
 .atividades-conteudo { padding: 12px 16px; }
+.seletor-diario-professor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+}
+.seletor-diario-professor label { font-weight: 600; }
+#professor-diario { min-width: min(100%, 280px); }
+#estado-visualizacao { color: var(--verde-escuro); font-weight: 600; }
+.aviso-diario-professor {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 0 16px 10px;
+  padding: 10px 14px;
+  border: 1px solid #b7d8c0;
+  border-radius: 6px;
+  background: var(--verde-suave);
+  color: var(--verde-escuro);
+  font-size: 13px;
+  font-weight: 600;
+}
 .atividades-conteudo p { margin: 0 0 8px; font-size: 13px; }
 #lista-atividades {
   max-height: 260px;
@@ -424,6 +448,9 @@ footer.tela { display: none; }
   .cartao-demonstracao { padding: 20px; }
   .demo-botoes button { flex-basis: 100%; }
   .selo-demo { white-space: normal; }
+  .seletor-diario-professor { align-items: stretch; }
+  .seletor-diario-professor > * { width: 100%; }
+  .aviso-diario-professor { flex-wrap: wrap; margin-right: 8px; margin-left: 8px; }
   .barra-superior {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;

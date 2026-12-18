@@ -56,3 +56,5 @@ Enquanto `firebase-config.js` estiver sem configuração, a página oferece entr
 O diário reúne **Lançamento**, **Conteúdo ministrado**, **Frequência** e **Canhoto** em uma única página. Clique no título de cada seção para expandir ou recolher seu conteúdo; é possível manter várias seções abertas. O menu **Exportar** permite imprimir as seções ou exportar uma planilha Excel editável com uma aba por seção, para a turma e o bimestre selecionados.
 
 O lançamento reúne notas, datas do bimestre, aulas previstas e resumo de faltas e frequência anual. Em **Frequência**, cada aluno começa como presente; clique no marcador para alternar entre presença e falta. As seções redundantes de rendimento e aproveitamento foram removidas.
+
+Na visão da secretaria, selecione um professor em **Atividades dos usuários** para carregar o diário da turma vinculada ao perfil. O diário abre em modo somente leitura e pode ser fechado para voltar à visão geral. A seleção de professores usa os perfis ativos cadastrados no Firebase; contas sem atividade também aparecem identificadas como ainda sem atividade.

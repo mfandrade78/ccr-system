@@ -85,10 +85,20 @@
   <summary>Atividades dos usuários</summary>
   <div class="atividades-conteudo">
     <p>Exibe a última atividade de cada conta e é atualizada no próximo acesso ou alteração.</p>
+    <div class="seletor-diario-professor">
+      <label for="professor-diario">Ver diário do professor</label>
+      <select id="professor-diario"><option value="">Carregando professores…</option></select>
+      <button id="visualizar-diario" type="button" disabled>Mostrar diário</button>
+    </div>
+    <p id="estado-visualizacao" role="status" aria-live="polite"></p>
     <p id="estado-atividades" role="status" aria-live="polite"></p>
     <ol id="lista-atividades" aria-live="polite"></ol>
   </div>
 </details>
+<div id="diario-professor-aberto" class="aviso-diario-professor" role="status" aria-live="polite" hidden>
+  <span id="texto-diario-professor"></span>
+  <button id="encerrar-visualizacao" type="button" hidden>Voltar à visão geral</button>
+</div>
 <main id="doc"></main>
 <footer class="tela">
   <label>Arredondamento <select id="modo"><option value="exemplo">6,51 sobe para 6,6</option><option value="planilha">6,551 sobe para 6,6</option></select></label>

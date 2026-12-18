@@ -10,6 +10,7 @@ import {
   collection,
   doc,
   getDoc,
+  getDocs,
   getFirestore,
   onSnapshot,
   runTransaction,
@@ -17,6 +18,7 @@ import {
   setDoc,
 } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
 import { Repositorio } from './Repositorio.js';
+import { SERIES } from '../models/Turma.js';
 
 export class FirebaseService {
   constructor(config) {
@@ -40,6 +42,23 @@ export class FirebaseService {
   async carregarPerfil(user) {
     const snapshot = await getDoc(doc(this.db, 'perfis', user.uid));
     return snapshot.exists() ? snapshot.data() : null;
+  }
+
+  async listarProfessores() {
+    const snapshot = await getDocs(collection(this.db, 'perfis'));
+    const classes = new Set(SERIES.map(({ id }) => id));
+    return snapshot.docs.flatMap(item => {
+      const profile = item.data();
+      if (
+        profile.role !== 'professor' ||
+        profile.active !== true ||
+        !Array.isArray(profile.classIds) ||
+        profile.classIds.length !== 1 ||
+        !classes.has(profile.classIds[0]) ||
+        typeof profile.email !== 'string'
+      ) return [];
+      return [{ uid: item.id, email: profile.email, classId: profile.classIds[0] }];
+    });
   }
 
   async carregarDiarios(classIds) {

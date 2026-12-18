@@ -80,6 +80,14 @@ export class DemoService {
     ]));
   }
 
+  async listarProfessores() {
+    return SERIES.map(({ id }) => ({
+      uid: `demo-professor-${id}`,
+      email: `professor.${id}@demonstracao.invalid`,
+      classId: id,
+    }));
+  }
+
   atualizarAtividade(user, classId, action, field = '') {
     this.data.atividades[user.uid] = {
       actorUid: user.uid,
