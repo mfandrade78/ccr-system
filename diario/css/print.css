@@ -1,6 +1,9 @@
 @page diario-retrato { size: A4 portrait; margin: 7mm; }
 @page diario-paisagem { size: A4 landscape; margin: 7mm; }
-.tela, .rodape-lancamento, .legenda, .secao-documento > summary { display: none !important; }
+.tela, .rodape-lancamento, .legenda, .secao-documento > summary,
+#painel-atividades, .aviso-diario-professor, .creditos {
+  display: none !important;
+}
 body { background: #fff; }
 #doc { display: block; min-height: 0 !important; padding: 0; }
 .secao-documento {

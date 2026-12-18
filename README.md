@@ -58,3 +58,5 @@ O diário reúne **Lançamento**, **Conteúdo ministrado**, **Frequência** e **
 O lançamento reúne notas, datas do bimestre, aulas previstas e resumo de faltas e frequência anual. Em **Frequência**, cada aluno começa como presente; clique no marcador para alternar entre presença e falta. As seções redundantes de rendimento e aproveitamento foram removidas.
 
 Na visão da secretaria, selecione um professor em **Atividades dos usuários** para carregar o diário da turma vinculada ao perfil. O diário abre em modo somente leitura e pode ser fechado para voltar à visão geral. A seleção de professores usa os perfis ativos cadastrados no Firebase; contas sem atividade também aparecem identificadas como ainda sem atividade.
+
+As opções **PDF** e **XLSX** exportam somente **Lançamento**, **Conteúdo ministrado**, **Frequência** e **Canhoto**. A planilha contém uma aba por seção, replica a identidade visual e mantém fórmulas para médias, frequência e resumo anual; datas e quantidades de aulas são vinculadas entre as abas.
